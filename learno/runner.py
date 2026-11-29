@@ -18,7 +18,7 @@ def _limit_memory():
 
         resource.setrlimit(resource.RLIMIT_AS, (MEMORY_LIMIT_BYTES, MEMORY_LIMIT_BYTES))
     except (ImportError, ValueError, OSError):
-        pass  # not supported on this OS (e.g. Windows); run without the limit
+        pass  # limit not supported here; run without it
 
 
 def run_solution(code: str, problem: Problem, cases: list[dict], timeout: float = 10.0) -> dict:
@@ -32,13 +32,14 @@ def run_solution(code: str, problem: Problem, cases: list[dict], timeout: float 
     }
     with tempfile.TemporaryDirectory() as tmp:
         workdir = Path(tmp)
-        (workdir / "solution.py").write_text(code)
+        (workdir / "solution.py").write_text(code, encoding="utf-8")
         try:
             proc = subprocess.run(
                 [sys.executable, "-I", str(HARNESS), str(workdir)],
                 input=json.dumps(payload),
                 capture_output=True,
-                text=True,
+                encoding="utf-8",
+                errors="replace",
                 timeout=timeout,
                 cwd=workdir,
                 preexec_fn=_limit_memory if sys.platform.startswith("linux") else None,
@@ -52,7 +53,7 @@ def run_solution(code: str, problem: Problem, cases: list[dict], timeout: float 
             if "MemoryError" in message:
                 return _verdict("Memory Limit Exceeded", message=message)
             return _verdict("Runtime Error", message=message)
-        result = json.loads(result_file.read_text())
+        result = json.loads(result_file.read_text(encoding="utf-8"))
 
     if result["compile_error"]:
         return _verdict("Compile Error", message=result["compile_error"])

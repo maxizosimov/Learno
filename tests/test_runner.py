@@ -96,3 +96,11 @@ def test_real_problems_load_and_starters_compile():
         assert p.examples, p.slug
         # Starter code returns None, so it should run (and fail) rather than crash.
         assert run(p.starter_code, p, p.examples)["status"] == "Wrong Answer", p.slug
+
+
+def test_non_ascii_code_and_output(add):
+    # Windows defaults to a non-UTF-8 code page; make sure unicode survives the round trip.
+    code = "# café ✓ 日本\nclass Solution:\n    def add(self, a, b):\n        print('→ µs')\n        return a + b\n"
+    r = run(code, add)
+    assert r["status"] == "Accepted"
+    assert r["cases"][0]["stdout"] == "→ µs\n"

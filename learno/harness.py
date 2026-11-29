@@ -11,6 +11,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import sys
 import time
 import traceback
@@ -71,7 +72,11 @@ def matches(got, expected, mode):
 
 def user_traceback(exc, solution_path):
     """Format an exception showing only frames from the user's file."""
-    frames = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename == solution_path]
+    target = os.path.normcase(os.path.abspath(solution_path))
+    frames = [
+        f for f in traceback.extract_tb(exc.__traceback__)
+        if os.path.normcase(os.path.abspath(f.filename)) == target
+    ]
     lines = ["Traceback (most recent call last):\n"]
     for f in frames:
         lines.append(f'  Line {f.lineno}, in {f.name}\n')
@@ -84,7 +89,8 @@ def user_traceback(exc, solution_path):
 def main():
     workdir = Path(sys.argv[1])
     solution_path = str(workdir / "solution.py")
-    payload = json.loads(sys.stdin.read())
+    # Read bytes and decode as UTF-8: Windows pipes otherwise use the local code page.
+    payload = json.loads(sys.stdin.buffer.read().decode("utf-8"))
     result = {"compile_error": None, "cases": []}
 
     # Mimic LeetCode: ListNode and typing names (List, Optional, ...) exist without imports.
@@ -138,7 +144,7 @@ def main():
 
 
 def write(workdir, result):
-    (workdir / "result.json").write_text(json.dumps(result))
+    (workdir / "result.json").write_text(json.dumps(result), encoding="utf-8")
 
 
 if __name__ == "__main__":

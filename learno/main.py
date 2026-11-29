@@ -67,7 +67,7 @@ def _save_submission(slug: str, code: str, result: dict):
         "runtime_ms": result["runtime_ms"],
         "code": code,
     }
-    with open(DATA_DIR / "submissions.jsonl", "a") as f:
+    with open(DATA_DIR / "submissions.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps(record) + "\n")
 
 

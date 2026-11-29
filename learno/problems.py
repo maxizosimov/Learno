@@ -43,12 +43,12 @@ def load_problem(slug: str, root: Path = PROBLEMS_DIR) -> Problem:
     folder = root / slug
     if not (folder / "meta.json").is_file():
         raise KeyError(slug)
-    meta = json.loads((folder / "meta.json").read_text())
+    meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
     return Problem(
         slug=slug,
-        description=(folder / "description.md").read_text(),
-        starter_code=(folder / "starter.py").read_text(),
-        tests=json.loads((folder / "tests.json").read_text()),
+        description=(folder / "description.md").read_text(encoding="utf-8"),
+        starter_code=(folder / "starter.py").read_text(encoding="utf-8"),
+        tests=json.loads((folder / "tests.json").read_text(encoding="utf-8")),
         **meta,
     )
 
