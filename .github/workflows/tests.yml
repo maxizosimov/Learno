@@ -5,6 +5,7 @@ on:
   pull_request:
 
 jobs:
+  # The app runs harness.py in the browser; these tests run the same file in normal Python.
   test:
     strategy:
       fail-fast: false
@@ -20,47 +21,36 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m pytest -v
 
-  # Smoke-test the one-click launchers: start the app, then run a solution through the API.
+  # Check that the one-click launchers serve the app.
   launcher-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: start.bat serves the app and runs code
+      - name: start.bat serves the app
         shell: pwsh
         run: |
-          $p = Start-Process cmd -ArgumentList '/c', 'start.bat' -PassThru -NoNewWindow `
-               -RedirectStandardOutput out.log -RedirectStandardError err.log
-          $up = $false
-          for ($i = 0; $i -lt 90; $i++) {
-            Start-Sleep 2
-            try { Invoke-WebRequest http://localhost:8000/ -UseBasicParsing | Out-Null; $up = $true; break } catch {}
+          $p = Start-Process cmd -ArgumentList '/c', 'start.bat', '-NoBrowser' -PassThru -NoNewWindow
+          try {
+            $up = $false
+            for ($i = 0; $i -lt 30; $i++) {
+              try { Invoke-WebRequest http://localhost:8000/ | Out-Null; $up = $true; break } catch { Start-Sleep 1 }
+            }
+            if (-not $up) { throw "server never came up" }
+            $js = Invoke-WebRequest http://localhost:8000/worker.js
+            if ("$($js.Headers['Content-Type'])" -notlike 'text/javascript*') { throw "wrong type for worker.js" }
+            $index = Invoke-RestMethod http://localhost:8000/problems/index.json
+            if ($index -notcontains 'two_sum') { throw "problems are missing" }
+          } finally {
+            taskkill /T /F /PID $p.Id | Out-Null
           }
-          Get-Content out.log, err.log -ErrorAction SilentlyContinue
-          if (-not $up) { throw "server never came up" }
-
-          $code = "class Solution:`n    def isValid(self, s):`n        print('héllo ✓')`n        return s == '()'`n"
-          $body = @{ code = $code } | ConvertTo-Json
-          $r = Invoke-RestMethod http://localhost:8000/api/problems/valid_parentheses/run `
-               -Method Post -ContentType 'application/json; charset=utf-8' `
-               -Body ([System.Text.Encoding]::UTF8.GetBytes($body))
-          $r | ConvertTo-Json -Depth 5 | Write-Output
-          if ($r.cases[0].stdout -ne "héllo ✓`n") { throw "unicode stdout broken" }
-          if (-not $r.cases[0].passed) { throw "case 1 should pass" }
-          taskkill /T /F /PID $p.Id | Out-Null
 
   launcher-unix:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
       - name: start.sh serves the app
         run: |
           ./start.sh > out.log 2>&1 &
-          for i in $(seq 60); do curl -sf localhost:8000/api/problems && break; sleep 2; done
+          for i in $(seq 30); do curl -sf localhost:8000/ > /dev/null && break; sleep 1; done
           cat out.log
-          curl -sf localhost:8000/api/problems | grep -q two_sum
+          curl -sf localhost:8000/problems/index.json | grep -q two_sum

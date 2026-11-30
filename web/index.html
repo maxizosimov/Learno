@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learno</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <span class="logo">Learno</span>
+    <select id="problem-select" aria-label="Problem"></select>
+    <span id="python-status" role="status">Loading Python…</span>
+    <span class="spacer"></span>
+    <button id="reset-btn" class="ghost" title="Reset to starter code">Reset</button>
+    <button id="run-btn" title="Run example tests (Ctrl+Enter)" disabled>Run</button>
+    <button id="submit-btn" class="primary" title="Submit against all tests (Ctrl+Shift+Enter)" disabled>Submit</button>
+  </header>
+
+  <main>
+    <section id="side-pane">
+      <nav id="side-tabs">
+        <button id="problem-tab" class="active" aria-pressed="true">Problem</button>
+        <button id="coach-tab" aria-pressed="false">Coach</button>
+      </nav>
+
+      <div id="problem-panel">
+        <h1 id="title"></h1>
+        <div id="meta"></div>
+        <div id="description" class="markdown"></div>
+      </div>
+
+      <div id="coach-panel" hidden>
+        <div class="coach-row">
+          <select id="coach-model" aria-label="Model"></select>
+          <label id="coach-think-label" title="Often better answers, but slower" hidden>
+            <input id="coach-think" type="checkbox"> Think first
+          </label>
+          <span class="spacer"></span>
+          <button id="coach-clear" class="ghost">Clear chat</button>
+        </div>
+        <div class="coach-row">
+          <input id="coach-url" type="url" aria-label="Ollama address" spellcheck="false">
+          <button id="coach-connect">Reconnect</button>
+        </div>
+        <div id="coach-status" role="status"></div>
+        <div id="coach-help" hidden>
+          <ul>
+            <li>Check that Ollama is running on this computer. You can open it from the Start menu.</li>
+            <li>If your browser asks to let this site reach your local network or device, choose Allow.</li>
+            <li id="coach-help-origin">
+              Ollama blocks websites by default. To allow this one on Windows, run this command, then quit Ollama
+              from the system tray and open it again:
+              <pre id="coach-origin-cmd"></pre>
+              This replaces any value <code>OLLAMA_ORIGINS</code> already has.
+            </li>
+          </ul>
+        </div>
+        <div id="coach-messages" class="markdown"></div>
+        <div class="coach-row">
+          <button data-ask="Give me one small hint for my next step.">Hint</button>
+          <button data-ask="Why is my code failing? Point me to the cause without fixing it.">Why is it failing?</button>
+          <button data-ask="What are the time and space complexity of my current code?">Complexity</button>
+          <span class="spacer"></span>
+          <button id="coach-stop" hidden>Stop</button>
+        </div>
+        <form id="coach-form" class="coach-row">
+          <textarea id="coach-input" rows="2" placeholder="Ask the coach (Enter to send)" aria-label="Message"></textarea>
+          <button id="coach-send" class="primary">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="work-pane">
+      <div id="editor"></div>
+      <div id="results">
+        <div id="results-header">
+          <span id="status">Run your code to see results.</span>
+          <span id="summary"></span>
+        </div>
+        <div id="case-tabs"></div>
+        <div id="case-detail"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- marked and DOMPurify must load before Monaco's loader, or they register as AMD modules instead of globals. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.0/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.2.6/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

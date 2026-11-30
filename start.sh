@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# One-click start for macOS/Linux: creates a virtual env, installs deps, runs Learno.
+# Serves the app on macOS/Linux. Python is only used as a simple file server here.
 set -e
-cd "$(dirname "$0")"
-[ -d .venv ] || python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -q -r requirements.txt
+cd "$(dirname "$0")/web"
 echo "Open http://localhost:8000"
-python -m uvicorn learno.main:app --reload
+python3 -m http.server 8000 --bind 127.0.0.1
