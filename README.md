@@ -26,22 +26,30 @@ Each run starts with a fresh copy of Python in a background worker, with a 10-se
 
 ## AI coach
 
-1. Install [Ollama](https://ollama.com/download) and start it.
-2. Download a model with `ollama pull <model>`. Models that fit fully in your GPU's memory are much faster.
-3. Open the **Coach** tab and pick your model.
+The **Coach** tab has two modes:
 
-With each question, the page sends the problem, your current code and your latest test result straight to the Ollama address shown in the tab. By default that's `http://localhost:11434`, on your own PC. The coach is told to give hints rather than solutions, but a model may not always follow that. **Think first** appears for models that support it; answers are often better but slower.
+- **Problem coach** sees the problem, your code and your latest test result, and gives hints rather than solutions.
+- **Python help** answers any Python question ("how do I split a string?", "does Python have hashmaps?") with a short example.
+
+The model always runs on your own device. Pick where:
+
+- **In this browser**: no install. Press **Load** once to download the model (1 to 5 GB) into the browser; after that it starts by itself in a few seconds. Needs WebGPU, so use Chrome or Edge on a computer.
+- **Ollama on this computer**: install [Ollama](https://ollama.com/download), download a model with `ollama pull <model>`, then pick it in the tab. **Think first** appears for models that support it; answers are often better but slower.
+
+Coach mode is told to give hints rather than solutions, but small models don't always follow that.
 
 ### Using the coach from the website version
 
-Ollama accepts pages on `localhost` by default, so the coach needs no extra setup when you use `start.bat`. It blocks other websites, so you need to allow yours. On Windows, run this with your own site's address, then quit Ollama from the system tray and open it again:
+The in-browser model works on the website with no setup. For Ollama: it accepts pages on `localhost` by default, but blocks other websites, so you need to allow yours. On Windows, run this with your own site's address, then quit Ollama from the system tray and open it again:
 
 ```powershell
 setx OLLAMA_ORIGINS "https://<your-username>.github.io"
 ```
 
+On macOS, set `OLLAMA_ORIGINS` to the same address in the environment Ollama starts with (for example in a LaunchAgent), then restart Ollama.
+
 - Use only the address, with no path after it. This gives every page on that address access to your Ollama. Don't use `*`, which would allow any website.
-- `setx` replaces any value `OLLAMA_ORIGINS` already has.
+- On Windows, `setx` replaces any value `OLLAMA_ORIGINS` already has.
 - Your browser may ask to let the site reach your local network or device. Choose Allow. Some browsers, such as Safari, may block the connection; if so, use Chrome or Edge, or run the app locally.
 - `localhost` always means the device you're using, so on your phone the coach can't reach Ollama on your PC.
 

@@ -33,12 +33,22 @@
 
       <div id="coach-panel" hidden>
         <div class="coach-row">
-          <select id="coach-model" aria-label="Model"></select>
+          <select id="coach-mode" aria-label="Mode" title="Coach helps with this problem; Python help answers any Python question">
+            <option value="coach">Problem coach</option>
+            <option value="python">Python help</option>
+          </select>
           <label id="coach-think-label" title="Often better answers, but slower" hidden>
             <input id="coach-think" type="checkbox"> Think first
           </label>
           <span class="spacer"></span>
           <button id="coach-clear" class="ghost">Clear chat</button>
+        </div>
+        <div class="coach-row">
+          <select id="coach-engine" aria-label="Where the model runs">
+            <option value="ollama">Ollama on this computer</option>
+            <option value="browser">In this browser</option>
+          </select>
+          <select id="coach-model" aria-label="Model"></select>
         </div>
         <div class="coach-row">
           <input id="coach-url" type="url" aria-label="Ollama address" spellcheck="false">
@@ -47,18 +57,17 @@
         <div id="coach-status" role="status"></div>
         <div id="coach-help" hidden>
           <ul>
-            <li>Check that Ollama is running on this computer. You can open it from the Start menu.</li>
+            <li>Check that Ollama is running on this computer.</li>
             <li>If your browser asks to let this site reach your local network or device, choose Allow.</li>
             <li id="coach-help-origin">
-              Ollama blocks websites by default. To allow this one on Windows, run this command, then quit Ollama
-              from the system tray and open it again:
+              Ollama blocks websites by default. To allow this one, run this command, then restart Ollama:
               <pre id="coach-origin-cmd"></pre>
-              This replaces any value <code>OLLAMA_ORIGINS</code> already has.
             </li>
+            <li>No Ollama? Choose <b>In this browser</b> above to download a small model into the browser instead.</li>
           </ul>
         </div>
         <div id="coach-messages" class="markdown"></div>
-        <div class="coach-row">
+        <div id="coach-quick" class="coach-row">
           <button data-ask="Give me one small hint for my next step.">Hint</button>
           <button data-ask="Why is my code failing? Point me to the cause without fixing it.">Why is it failing?</button>
           <button data-ask="What are the time and space complexity of my current code?">Complexity</button>
