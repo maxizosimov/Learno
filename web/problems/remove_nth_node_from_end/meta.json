@@ -1,0 +1,1 @@
+{"title": "Remove Nth Node From End of List", "difficulty": "Medium", "category": "Linked List", "tags": ["linked list", "two pointers"], "method": "removeNthFromEnd", "arg_types": {"head": "ListNode"}, "return_type": "ListNode"}

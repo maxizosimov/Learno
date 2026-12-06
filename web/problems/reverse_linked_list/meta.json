@@ -1,1 +1,1 @@
-{"title": "Reverse Linked List", "difficulty": "Easy", "tags": ["linked list"], "method": "reverseList", "arg_types": {"head": "ListNode"}, "return_type": "ListNode"}
+{"title": "Reverse Linked List", "difficulty": "Easy", "category": "Linked List", "tags": ["linked list"], "method": "reverseList", "arg_types": {"head": "ListNode"}, "return_type": "ListNode"}

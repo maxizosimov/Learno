@@ -1,0 +1,1 @@
+{"title": "Construct Binary Tree from Preorder and Inorder Traversal", "difficulty": "Medium", "category": "Trees", "tags": ["binary tree", "divide and conquer", "hash map"], "method": "buildTree", "return_type": "TreeNode"}

@@ -1,1 +1,1 @@
-{"title": "Valid Parentheses", "difficulty": "Easy", "tags": ["stack", "strings"], "method": "isValid"}
+{"title": "Valid Parentheses", "difficulty": "Easy", "category": "Stack", "tags": ["stack", "strings"], "method": "isValid"}

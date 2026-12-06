@@ -1,0 +1,1 @@
+{"title": "Validate Binary Search Tree", "difficulty": "Medium", "category": "Trees", "tags": ["binary search tree", "recursion"], "method": "isValidBST", "arg_types": {"root": "TreeNode"}}

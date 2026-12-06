@@ -1,0 +1,1 @@
+{"title": "Invert Binary Tree", "difficulty": "Easy", "category": "Trees", "tags": ["binary tree", "recursion"], "method": "invertTree", "arg_types": {"root": "TreeNode"}, "return_type": "TreeNode"}

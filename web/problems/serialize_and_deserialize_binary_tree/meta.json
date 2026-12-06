@@ -1,0 +1,1 @@
+{"title": "Serialize and Deserialize Binary Tree", "difficulty": "Hard", "category": "Trees", "tags": ["binary tree", "design", "bfs"], "kind": "roundtrip", "class": "Codec", "methods": ["serialize", "deserialize"], "arg_types": {"root": "TreeNode"}, "return_type": "TreeNode"}

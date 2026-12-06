@@ -1,0 +1,1 @@
+{"title": "Longest Palindromic Substring", "difficulty": "Medium", "category": "1-D Dynamic Programming", "tags": ["strings", "dynamic programming", "two pointers"], "method": "longestPalindrome", "compare": "checker", "checker": "\ndef check(inp, out, expected):\n    return isinstance(out, str) and len(out) == len(expected) and out == out[::-1] and out in inp[\"s\"]\n"}

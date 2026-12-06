@@ -53,18 +53,37 @@ On macOS, set `OLLAMA_ORIGINS` to the same address in the environment Ollama sta
 - Your browser may ask to let the site reach your local network or device. Choose Allow. Some browsers, such as Safari, may block the connection; if so, use Chrome or Edge, or run the app locally.
 - `localhost` always means the device you're using, so on your phone the coach can't reach Ollama on your PC.
 
+## Problems
+
+75 problems covering the topics interviews ask about most, grouped by topic in the problem picker: arrays and hashing, two pointers, sliding window, stack, binary search, linked lists, trees, tries, heaps, backtracking, graphs, dynamic programming, greedy, intervals, matrices and bit manipulation.
+
 ## Add a problem
 
-Create `web/problems/<slug>/` with the files below, then add the slug to `web/problems/index.json`.
+Problems are generated from short definitions in `tools/problemgen/`. Each definition has a description, starter code, a reference solution and test inputs. The build runs the reference solution to compute every expected output, then checks that the reference is accepted and the starter code isn't:
+
+```bash
+python tools/build_problems.py              # rebuild everything
+python tools/build_problems.py word_break   # rebuild one problem
+```
+
+Each problem becomes a folder `web/problems/<slug>/`:
 
 | File | Contents |
 |---|---|
-| `meta.json` | `title`, `difficulty`, `tags`, `method`, plus optional `arg_types` (e.g. `{"head": "ListNode"}`), `return_type`, `compare` (`"exact"` or `"unordered"`) |
+| `meta.json` | `title`, `difficulty`, `category`, `tags`, plus how to run it (below) |
 | `description.md` | Problem statement (Markdown) |
-| `starter.py` | Starting code with `class Solution` |
+| `starter.py` | Starting code |
 | `tests.json` | `[{"input": {...}, "expected": ..., "hidden": true?}]` |
 
-Hidden tests are only hidden in the app. Anyone can read them in the site's files.
+How `meta.json` says to run a problem:
+
+- `method`: calls `Solution().<method>(**input)`. `arg_types` and `return_type` convert arrays to `ListNode`, `ListNode[]`, `TreeNode` (level order) or `Node` (adjacency list); `TreeNode.val` returns a node's value.
+- `kind: "design"` with `class`: runs a list of `operations` and `arguments`, like LeetCode's design problems.
+- `kind: "roundtrip"` with `class` and `methods`: checks that `decode(encode(x))` gives back `x`, and that the encoded form is a string.
+- `compare`: `exact` (default), `unordered`, `unordered_nested` (inner lists in any order too) or `checker`, which runs a `check(input, output, expected)` function from `meta.json` for problems with several valid answers.
+- Also: `returns_arg` for in-place problems, `cycle_arg` for linked lists with a cycle, `node_args` for arguments that name tree nodes, and `fresh_output` to reject a "copy" that reuses input nodes.
+
+Hidden tests are only hidden in the app. Anyone can read them, and the reference solutions in `tools/`, on GitHub.
 
 ## Tests
 

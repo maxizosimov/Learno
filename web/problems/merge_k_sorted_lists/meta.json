@@ -1,0 +1,1 @@
+{"title": "Merge k Sorted Lists", "difficulty": "Hard", "category": "Linked List", "tags": ["linked list", "heap", "divide and conquer"], "method": "mergeKLists", "arg_types": {"lists": "ListNode[]"}, "return_type": "ListNode"}

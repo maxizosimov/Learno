@@ -1,0 +1,1 @@
+{"title": "Linked List Cycle", "difficulty": "Easy", "category": "Linked List", "tags": ["linked list", "two pointers"], "method": "hasCycle", "arg_types": {"head": "ListNode"}, "cycle_arg": {"list": "head", "pos": "pos"}}

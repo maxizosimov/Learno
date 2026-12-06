@@ -1,0 +1,1 @@
+{"title": "Kth Smallest Element in a BST", "difficulty": "Medium", "category": "Trees", "tags": ["binary search tree", "inorder traversal"], "method": "kthSmallest", "arg_types": {"root": "TreeNode"}}

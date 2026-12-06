@@ -1,0 +1,1 @@
+{"title": "Reorder List", "difficulty": "Medium", "category": "Linked List", "tags": ["linked list", "two pointers"], "method": "reorderList", "arg_types": {"head": "ListNode"}, "return_type": "ListNode", "returns_arg": "head"}

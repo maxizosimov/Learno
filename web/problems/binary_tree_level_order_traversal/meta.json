@@ -1,0 +1,1 @@
+{"title": "Binary Tree Level Order Traversal", "difficulty": "Medium", "category": "Trees", "tags": ["binary tree", "bfs"], "method": "levelOrder", "arg_types": {"root": "TreeNode"}}

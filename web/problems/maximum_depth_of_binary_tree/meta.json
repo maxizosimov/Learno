@@ -1,0 +1,1 @@
+{"title": "Maximum Depth of Binary Tree", "difficulty": "Easy", "category": "Trees", "tags": ["binary tree", "recursion", "bfs"], "method": "maxDepth", "arg_types": {"root": "TreeNode"}}
