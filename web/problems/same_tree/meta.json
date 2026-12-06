@@ -1,0 +1,1 @@
+{"title": "Same Tree", "difficulty": "Easy", "category": "Trees", "tags": ["binary tree", "recursion"], "method": "isSameTree", "arg_types": {"p": "TreeNode", "q": "TreeNode"}}

@@ -1,0 +1,1 @@
+{"title": "Subtree of Another Tree", "difficulty": "Easy", "category": "Trees", "tags": ["binary tree", "recursion"], "method": "isSubtree", "arg_types": {"root": "TreeNode", "subRoot": "TreeNode"}}

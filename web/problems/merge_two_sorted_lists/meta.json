@@ -1,0 +1,1 @@
+{"title": "Merge Two Sorted Lists", "difficulty": "Easy", "category": "Linked List", "tags": ["linked list", "recursion"], "method": "mergeTwoLists", "arg_types": {"list1": "ListNode", "list2": "ListNode"}, "return_type": "ListNode"}

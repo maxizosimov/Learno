@@ -1,0 +1,1 @@
+{"title": "Lowest Common Ancestor of a Binary Search Tree", "difficulty": "Medium", "category": "Trees", "tags": ["binary search tree"], "method": "lowestCommonAncestor", "arg_types": {"root": "TreeNode"}, "node_args": {"p": "root", "q": "root"}, "return_type": "TreeNode.val"}

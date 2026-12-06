@@ -1,0 +1,1 @@
+{"title": "Encode and Decode Strings", "difficulty": "Medium", "category": "Arrays & Hashing", "tags": ["strings", "design"], "kind": "roundtrip", "class": "Codec", "methods": ["encode", "decode"]}

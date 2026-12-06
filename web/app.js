@@ -71,7 +71,13 @@ async function init() {
   try {
     const problems = await listProblems();
     const select = $("problem-select");
-    select.replaceChildren(...problems.map((p) => new Option(`${p.title} (${p.difficulty})`, p.slug)));
+    const groups = new Map();
+    for (const p of problems) {
+      const name = p.category ?? "Other";
+      if (!groups.has(name)) groups.set(name, Object.assign(document.createElement("optgroup"), { label: name }));
+      groups.get(name).append(new Option(`${p.title} (${p.difficulty})`, p.slug));
+    }
+    select.replaceChildren(...groups.values());
     const fromHash = location.hash.slice(1);
     if (problems.some((p) => p.slug === fromHash)) select.value = fromHash;
     select.onchange = () => loadProblem(select.value);

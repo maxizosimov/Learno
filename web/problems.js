@@ -1,6 +1,27 @@
 // Loads problems from web/problems/. The file format is described in the README.
 const ROOT = new URL("problems/", import.meta.url);
 const DIFFICULTIES = ["Easy", "Medium", "Hard"];
+// Topics in study order; the problem picker groups problems under these.
+export const CATEGORIES = [
+  "Arrays & Hashing",
+  "Two Pointers",
+  "Sliding Window",
+  "Stack",
+  "Binary Search",
+  "Linked List",
+  "Trees",
+  "Tries",
+  "Heap",
+  "Backtracking",
+  "Graphs",
+  "1-D Dynamic Programming",
+  "2-D Dynamic Programming",
+  "Greedy",
+  "Intervals",
+  "Math & Geometry",
+  "Bit Manipulation",
+];
+const topic = (p) => (CATEGORIES.includes(p.category) ? CATEGORIES.indexOf(p.category) : CATEGORIES.length);
 
 async function getText(path) {
   const res = await fetch(new URL(path, ROOT));
@@ -15,7 +36,9 @@ export async function listProblems() {
   );
   return problems.sort(
     (a, b) =>
-      DIFFICULTIES.indexOf(a.difficulty) - DIFFICULTIES.indexOf(b.difficulty) || a.title.localeCompare(b.title)
+      topic(a) - topic(b) ||
+      DIFFICULTIES.indexOf(a.difficulty) - DIFFICULTIES.indexOf(b.difficulty) ||
+      a.title.localeCompare(b.title)
   );
 }
 
