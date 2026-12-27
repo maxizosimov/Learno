@@ -1,0 +1,2 @@
+def second(nums):
+    pass

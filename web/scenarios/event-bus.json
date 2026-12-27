@@ -1,0 +1,21 @@
+{
+ "slug": "event-bus",
+ "title": "Some listeners never hear the news",
+ "kind": "Debugging",
+ "difficulty": "Hard",
+ "minutes": 35,
+ "style": "Startup",
+ "tags": [
+  "Callbacks",
+  "Python traps"
+ ],
+ "brief": "Parts of the app talk through an `EventBus`. A listener on `\"order.*\"` hears `\"order.paid\"` and `\"order.sent\"`, but not\n`\"orders.paid\"` or `\"order\"`.\n\nBugs reported: when a one-time listener fires, the listener after it is skipped; one failing listener silences the\nrest; and every counter made by `make_counters` counts the same topic.\n",
+ "files": {
+  "bus.py": "class EventBus:\n    def __init__(self):\n        self.listeners = []  # (pattern, function)\n        self.errors = []\n\n    def on(self, pattern, function):\n        entry = (pattern, function)\n        self.listeners.append(entry)\n        return lambda: entry in self.listeners and self.listeners.remove(entry)\n\n    def once(self, pattern, function):\n        def wrapper(topic, data):\n            stop()\n            function(topic, data)\n\n        stop = self.on(pattern, wrapper)\n        return stop\n\n    def emit(self, topic, data=None):\n        \"\"\"Tell every matching listener. Errors are collected, not raised.\"\"\"\n        for pattern, function in self.listeners:\n            try:\n                if matches(pattern, topic):\n                    function(topic, data)\n            except Exception as exc:\n                self.errors.append(exc)\n                break\n\n\ndef matches(pattern, topic):\n    if pattern.endswith(\".*\"):\n        return topic.startswith(pattern[:-2])\n    return pattern == topic\n",
+  "counters.py": "def make_counters(bus, topics):\n    \"\"\"Count events per topic: {topic: number of events so far}.\"\"\"\n    counts = {topic: 0 for topic in topics}\n\n    def counter(name):\n        def count(topic, data):\n            counts[name] += 1\n\n        return count\n\n    for name in topics:\n        bus.on(name, lambda topic, data: counter(name)(topic, data))\n    return counts\n"
+ },
+ "tests": {
+  "visible": "from bus import EventBus\n\ndef test_everyone_hears():\n    \"\"\"Every listener hears an event\"\"\"\n    bus, heard = EventBus(), []\n    bus.on(\"a\", lambda t, d: heard.append(1))\n    bus.on(\"a\", lambda t, d: heard.append(2))\n    bus.emit(\"a\")\n    eq(heard, [1, 2])\n\ndef test_once():\n    \"\"\"A one-time listener doesn't get in the way of the next one\"\"\"\n    bus, heard = EventBus(), []\n    bus.once(\"a\", lambda t, d: heard.append(\"once\"))\n    bus.on(\"a\", lambda t, d: heard.append(\"always\"))\n    bus.emit(\"a\")\n    bus.emit(\"a\")\n    eq(heard, [\"once\", \"always\", \"always\"])\n",
+  "hidden": "from bus import EventBus\nfrom counters import make_counters\n\ndef test_wildcards():\n    \"\"\"order.* hears order.paid but not orders.paid\"\"\"\n    bus, heard = EventBus(), []\n    bus.on(\"order.*\", lambda t, d: heard.append(t))\n    for topic in (\"order.paid\", \"orders.paid\", \"order\", \"order.sent\"):\n        bus.emit(topic)\n    eq(heard, [\"order.paid\", \"order.sent\"])\n\ndef test_failure():\n    \"\"\"A failing listener doesn't silence the rest\"\"\"\n    bus, heard = EventBus(), []\n    bus.on(\"a\", lambda t, d: 1 / 0)\n    bus.on(\"a\", lambda t, d: heard.append(d))\n    bus.emit(\"a\", 5)\n    eq(heard, [5])\n    eq([type(e) for e in bus.errors], [ZeroDivisionError])\n\ndef test_counters():\n    \"\"\"Each counter counts its own topic\"\"\"\n    bus = EventBus()\n    counts = make_counters(bus, [\"x\", \"y\"])\n    for topic in \"xxy\":\n        bus.emit(topic)\n    eq(counts, {\"x\": 2, \"y\": 1})\n\ndef test_stop_twice():\n    \"\"\"Stopping a listener twice is harmless\"\"\"\n    bus, heard = EventBus(), []\n    stop = bus.on(\"a\", lambda t, d: heard.append(1))\n    stop()\n    stop()\n    bus.emit(\"a\")\n    eq(heard, [])\n"
+ }
+}

@@ -1,0 +1,1 @@
+[{"input": {"goal": 10, "per_week": 3}, "expected": 4}, {"input": {"goal": 9, "per_week": 3}, "expected": 3}, {"input": {"goal": 0, "per_week": 5}, "expected": 0, "hidden": true}, {"input": {"goal": 1, "per_week": 100}, "expected": 1, "hidden": true}, {"input": {"goal": 50, "per_week": 1}, "expected": 50, "hidden": true}]

@@ -1,0 +1,20 @@
+{
+ "slug": "layered-config",
+ "title": "Layered settings",
+ "kind": "Building",
+ "difficulty": "Easy",
+ "minutes": 25,
+ "style": "Startup",
+ "tags": [
+  "Dictionaries",
+  "Recursion"
+ ],
+ "brief": "A service reads settings from several places: defaults, a file, then the command line. Later layers win. Build:\n\n- `merge(*layers)`: one dict. When both values are dicts they're merged, at any depth. Any other value replaces the one before it.\n  None of the layers may be changed, now or when the result is changed later.\n- `lookup(config, path, default=None)`: the value at a path such as `\"db.pool.size\"`, or `default` if any part is missing.\n",
+ "files": {
+  "config.py": "def merge(*layers):\n    raise NotImplementedError\n\n\ndef lookup(config, path, default=None):\n    raise NotImplementedError\n"
+ },
+ "tests": {
+  "visible": "from config import lookup, merge\n\ndef test_merge():\n    \"\"\"Later layers win, and nested settings are merged\"\"\"\n    eq(merge({\"db\": {\"host\": \"a\", \"port\": 1}}, {\"db\": {\"host\": \"b\"}}), {\"db\": {\"host\": \"b\", \"port\": 1}})\n\ndef test_lookup():\n    \"\"\"A path reaches into nested settings\"\"\"\n    eq(lookup({\"db\": {\"pool\": {\"size\": 5}}}, \"db.pool.size\"), 5)\n",
+  "hidden": "from config import lookup, merge\n\ndef test_layers_unchanged():\n    \"\"\"The layers are never changed\"\"\"\n    defaults, custom = {\"a\": {\"x\": [1]}}, {\"a\": {\"y\": 2}}\n    result = merge(defaults, custom)\n    result[\"a\"][\"x\"].append(9)\n    result[\"a\"][\"z\"] = 3\n    eq([defaults, custom], [{\"a\": {\"x\": [1]}}, {\"a\": {\"y\": 2}}])\n\ndef test_replace():\n    \"\"\"Dicts and other values replace each other\"\"\"\n    eq(merge({\"a\": {\"b\": 1}}, {\"a\": 5}), {\"a\": 5})\n    eq(merge({\"a\": 5}, {\"a\": {\"b\": 1}}), {\"a\": {\"b\": 1}})\n    eq(merge({\"a\": [1, 2]}, {\"a\": [3]}, {\"a\": None}), {\"a\": None})\n\ndef test_missing():\n    \"\"\"A missing part gives the default, also below a plain value\"\"\"\n    config = {\"a\": {\"b\": 0}, \"n\": None}\n    eq([lookup(config, p, \"?\") for p in (\"a.x\", \"a.b.c\", \"z\", \"a.b\", \"n\")], [\"?\", \"?\", \"?\", 0, None])\n\ndef test_no_layers():\n    \"\"\"Nothing merged is empty\"\"\"\n    eq(merge(), {})\n"
+ }
+}

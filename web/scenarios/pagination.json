@@ -1,0 +1,20 @@
+{
+ "slug": "pagination",
+ "title": "The last page is missing",
+ "kind": "Debugging",
+ "difficulty": "Easy",
+ "minutes": 15,
+ "style": "Startup",
+ "tags": [
+  "Boundaries",
+  "APIs"
+ ],
+ "brief": "The product list API returns results in pages, starting at page 1. Customers say some products can only be found\nby searching: they never show up when you click through all the pages.\n\nFix `paginate`. An empty list still has one (empty) page.\n",
+ "files": {
+  "pagination.py": "def page_count(total, size):\n    return max(1, total // size)\n\n\ndef paginate(items, page, size):\n    if size < 1:\n        raise ValueError(\"size must be at least 1\")\n    pages = page_count(len(items), size)\n    if not 1 <= page <= pages:\n        raise ValueError(f\"page must be between 1 and {pages}\")\n    start = (page - 1) * size\n    return {\n        \"items\": items[start : start + size],\n        \"page\": page,\n        \"pages\": pages,\n        \"has_next\": page < pages - 1,\n    }\n"
+ },
+ "tests": {
+  "visible": "from pagination import paginate\n\ndef test_first_page():\n    \"\"\"The first page has the first items\"\"\"\n    eq(paginate(list(\"abcde\"), 1, 2)[\"items\"], [\"a\", \"b\"])\n\ndef test_page_count():\n    \"\"\"Five items in pages of two need three pages\"\"\"\n    eq(paginate(list(\"abcde\"), 1, 2)[\"pages\"], 3)\n",
+  "hidden": "from pagination import paginate\n\ndef test_walk():\n    \"\"\"Clicking next until the end shows every item once\"\"\"\n    for total in range(0, 12):\n        for size in range(1, 5):\n            seen, page = [], 1\n            while True:\n                found = paginate(list(range(total)), page, size)\n                seen += found[\"items\"]\n                if not found[\"has_next\"]:\n                    break\n                page += 1\n            eq(seen, list(range(total)))\n\ndef test_exact():\n    \"\"\"Four items in pages of two need exactly two pages\"\"\"\n    eq(paginate(list(\"abcd\"), 2, 2), {\"items\": [\"c\", \"d\"], \"page\": 2, \"pages\": 2, \"has_next\": False})\n\ndef test_bounds():\n    \"\"\"Page 0 and pages past the end are refused\"\"\"\n    raises(ValueError, paginate, [1], 0, 1)\n    raises(ValueError, paginate, [1], 2, 1)\n"
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "slug": "design-short-links",
+ "title": "A link shortener",
+ "kind": "System design",
+ "difficulty": "Easy",
+ "minutes": 35,
+ "style": "Big tech",
+ "tags": [
+  "Storage",
+  "Caching"
+ ],
+ "brief": "Design a service that turns long links into short ones and sends visitors on to the original.\n\n- 100 million new links a month, kept for five years.\n- 100 visits for every new link.\n- A visit must feel instant anywhere in the world.\n- Customers see how many visits each link had.\n",
+ "files": {
+  "answer.md": "# A link shortener\n\n## Questions I'd ask first\n\n## Numbers (users, requests per second, storage)\n\n## API\n\n## Data\n\n## The main parts and how a request flows through them\n\n## What breaks first as it grows, and what I'd do\n\n## What I decided against, and why\n"
+ },
+ "checklist": [
+  "Worked out the scale: about 40 new links and 4,000 visits a second on average, and more at peak",
+  "Worked out the storage: about 6 billion links, a few terabytes",
+  "Chose how codes are made, and made sure two links can't get the same one",
+  "Picked a code length that covers the number of links, such as 7 letters and digits",
+  "Chose a data store for simple lookups by code, and said how it is split up",
+  "Put a cache in front of the store, because a few links get most visits",
+  "Chose between a permanent and a temporary redirect, and saw that a permanent one hides repeat visits from the counts",
+  "Counted visits outside the redirect itself, so counting can't slow it down",
+  "Covered abuse: harmful links, codes that can be guessed, and limits per customer"
+ ]
+}

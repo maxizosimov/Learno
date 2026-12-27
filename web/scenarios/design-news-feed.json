@@ -1,0 +1,28 @@
+{
+ "slug": "design-news-feed",
+ "title": "A social feed",
+ "kind": "System design",
+ "difficulty": "Medium",
+ "minutes": 45,
+ "style": "Big tech",
+ "tags": [
+  "Fan-out",
+  "Caching"
+ ],
+ "brief": "Design the home feed of a social network: recent posts from the people you follow, newest first.\n\n- 100 million people a day open the feed 10 times each. There are 50 million new posts a day.\n- Most people follow a few hundred others. Some accounts have 50 million followers.\n- The feed opens within 200 ms.\n- A post may take a few seconds to reach followers.\n",
+ "files": {
+  "answer.md": "# A social feed\n\n## Questions I'd ask first\n\n## Numbers (users, requests per second, storage)\n\n## API\n\n## Data\n\n## The main parts and how a request flows through them\n\n## What breaks first as it grows, and what I'd do\n\n## What I decided against, and why\n"
+ },
+ "checklist": [
+  "Worked out the scale: about 12,000 feed requests and 600 posts a second on average",
+  "Compared building feeds when somebody posts with building them when somebody reads",
+  "Saw that accounts with millions of followers break the first way, and mixed the two",
+  "Stored only post ids in the prepared feeds, and kept a limited number per person",
+  "Did the work of spreading a post in the background, from a queue",
+  "Paged with a marker such as the last post seen, not with page numbers that shift",
+  "Handled deleted posts, blocked people and new follows",
+  "Skipped or delayed prepared feeds for people who rarely open the app",
+  "Said what the feed shows when the cache is lost or part of the system is down",
+  "Named what to measure: how fast feeds open, and how long posts take to arrive"
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "slug": "todo-filters",
+ "title": "Add filters to a to-do list",
+ "kind": "Extending code",
+ "difficulty": "Easy",
+ "minutes": 25,
+ "style": "Startup",
+ "tags": [
+  "Filtering",
+  "Sorting"
+ ],
+ "brief": "The to-do app works, but people with long lists get lost. Add to `TodoList.find`:\n\n1. `tag`: only tasks with that tag.\n2. `done`: `True` for finished tasks, `False` for open ones, `None` (the default) for both.\n3. Results sorted by due date, earliest first. Tasks without a due date come last. Ties keep the order they were added in.\n\nFilters can be combined. Due dates are strings such as `\"2026-03-01\"`.\n",
+ "files": {
+  "todo.py": "class TodoList:\n    def __init__(self):\n        self.tasks = []\n\n    def add(self, title, due=None, tags=()):\n        task = {\"title\": title, \"due\": due, \"tags\": set(tags), \"done\": False}\n        self.tasks.append(task)\n        return task\n\n    def finish(self, title):\n        for task in self.tasks:\n            if task[\"title\"] == title:\n                task[\"done\"] = True\n\n    def find(self):\n        \"\"\"Titles of the matching tasks.\"\"\"\n        return [t[\"title\"] for t in self.tasks]\n"
+ },
+ "tests": {
+  "visible": "from todo import TodoList\n\ndef make():\n    todo = TodoList()\n    todo.add(\"report\", \"2026-03-05\", [\"work\"])\n    todo.add(\"milk\", None, [\"home\"])\n    todo.add(\"invoice\", \"2026-03-01\", [\"work\", \"money\"])\n    todo.finish(\"report\")\n    return todo\n\ndef test_everything():\n    \"\"\"Without filters, everything is listed by due date\"\"\"\n    eq(make().find(), [\"invoice\", \"report\", \"milk\"])\n\ndef test_tag():\n    \"\"\"Filter by tag\"\"\"\n    eq(make().find(tag=\"work\"), [\"invoice\", \"report\"])\n",
+  "hidden": "from todo import TodoList\n\ndef test_done():\n    \"\"\"Filter by finished or open\"\"\"\n    todo = TodoList()\n    todo.add(\"a\"); todo.add(\"b\")\n    todo.finish(\"a\")\n    eq([todo.find(done=True), todo.find(done=False)], [[\"a\"], [\"b\"]])\n\ndef test_combined():\n    \"\"\"Filters work together\"\"\"\n    todo = TodoList()\n    todo.add(\"a\", tags=[\"x\"]); todo.add(\"b\", tags=[\"x\"]); todo.add(\"c\")\n    todo.finish(\"a\"); todo.finish(\"c\")\n    eq(todo.find(tag=\"x\", done=True), [\"a\"])\n\ndef test_ties():\n    \"\"\"Ties keep the order they were added in, and the list itself isn't reordered\"\"\"\n    todo = TodoList()\n    for title, due in [(\"z\", None), (\"b\", \"2026-01-02\"), (\"a\", \"2026-01-02\"), (\"c\", None)]:\n        todo.add(title, due)\n    eq(todo.find(), [\"b\", \"a\", \"z\", \"c\"])\n    eq([t[\"title\"] for t in todo.tasks], [\"z\", \"b\", \"a\", \"c\"])\n"
+ }
+}

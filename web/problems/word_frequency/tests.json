@@ -1,0 +1,1 @@
+[{"input": {"text": "the cat and The dog"}, "expected": "the"}, {"input": {"text": "b a"}, "expected": "a"}, {"input": {"text": "one"}, "expected": "one", "hidden": true}, {"input": {"text": "x y y x z"}, "expected": "x", "hidden": true}, {"input": {"text": "Go go GO stop stop"}, "expected": "go", "hidden": true}]

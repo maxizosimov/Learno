@@ -1,0 +1,21 @@
+{
+ "slug": "invoice-tax",
+ "title": "Tax for more than one country",
+ "kind": "Extending code",
+ "difficulty": "Medium",
+ "minutes": 35,
+ "style": "Startup",
+ "tags": [
+  "Money",
+  "Rules"
+ ],
+ "brief": "Invoices have a flat 20% tax. The company is expanding, so `invoice(lines, country)` needs real rules, in `tax.py`:\n\n| Country | Standard | Reduced | Rounding |\n|---|---|---|---|\n| GB | 20% | books 0% | tax rounded per line |\n| NO | 25% | food 15% | tax rounded once per rate, on the sum of its lines |\n| US | 0% | none | none |\n\nEach line has `kind`, `price` (cents) and `quantity`. Round halves up: 2.5 becomes 3. An unknown country raises `ValueError`.\n\nReturn `{\"net\": ..., \"tax\": {rate: cents}, \"total\": ...}`. `tax` lists each rate above zero that was used. Another country\nshould only need a new entry in a table.\n",
+ "files": {
+  "tax.py": "def tax(net):\n    return round(net * 0.2)\n",
+  "invoice.py": "from tax import tax\n\n\ndef invoice(lines):\n    net = sum(line[\"price\"] * line[\"quantity\"] for line in lines)\n    return {\"net\": net, \"tax\": tax(net), \"total\": net + tax(net)}\n"
+ },
+ "tests": {
+  "visible": "from invoice import invoice\n\ndef line(kind, price, quantity=1):\n    return {\"kind\": kind, \"price\": price, \"quantity\": quantity}\n\ndef test_norway():\n    \"\"\"Norway has two rates\"\"\"\n    eq(invoice([line(\"food\", 1000), line(\"toy\", 2000)], \"NO\"), {\"net\": 3000, \"tax\": {15: 150, 25: 500}, \"total\": 3650})\n\ndef test_britain():\n    \"\"\"Books have no tax in Britain\"\"\"\n    eq(invoice([line(\"book\", 1000), line(\"toy\", 500, 2)], \"GB\"), {\"net\": 2000, \"tax\": {20: 200}, \"total\": 2200})\n",
+  "hidden": "from invoice import invoice\n\ndef line(kind, price, quantity=1):\n    return {\"kind\": kind, \"price\": price, \"quantity\": quantity}\n\ndef test_rounding_per_line():\n    \"\"\"Britain rounds every line\"\"\"\n    eq(invoice([line(\"toy\", 3), line(\"toy\", 3), line(\"toy\", 3)], \"GB\")[\"tax\"], {20: 3})\n\ndef test_rounding_per_rate():\n    \"\"\"Norway rounds once per rate\"\"\"\n    eq(invoice([line(\"toy\", 1), line(\"toy\", 1), line(\"toy\", 1)], \"NO\")[\"tax\"], {25: 1})\n\ndef test_halves_go_up():\n    \"\"\"Halves round up, not to the nearest even number\"\"\"\n    eq(invoice([line(\"toy\", 10)], \"NO\")[\"tax\"], {25: 3})\n    eq(invoice([line(\"toy\", 18)], \"NO\")[\"tax\"], {25: 5})\n\ndef test_big_amounts():\n    \"\"\"Large invoices are exact\"\"\"\n    eq(invoice([line(\"toy\", 10**17 + 4)], \"NO\")[\"tax\"], {25: 25 * 10**15 + 1})\n\ndef test_no_tax():\n    \"\"\"The US has no tax here\"\"\"\n    eq(invoice([line(\"toy\", 999)], \"US\"), {\"net\": 999, \"tax\": {}, \"total\": 999})\n\ndef test_unknown_country():\n    \"\"\"An unknown country is refused, even for an empty invoice\"\"\"\n    raises(ValueError, invoice, [], \"XX\")\n"
+ }
+}

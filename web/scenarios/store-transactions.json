@@ -1,0 +1,20 @@
+{
+ "slug": "store-transactions",
+ "title": "Transactions for a key-value store",
+ "kind": "Extending code",
+ "difficulty": "Medium",
+ "minutes": 40,
+ "style": "Big tech",
+ "tags": [
+  "State",
+  "Transactions"
+ ],
+ "brief": "Add transactions to the in-memory store:\n\n- `begin()` starts one. They can be nested.\n- `rollback()` undoes everything since the latest `begin()`.\n- `commit()` keeps the changes, as part of the transaction around it if there is one.\n- `rollback` and `commit` raise `RuntimeError` when no transaction is open.\n\n`get`, `set`, `delete` and `count` must see changes made inside open transactions. `count(value)` says how many keys\nhave that value, and it should stay fast on a big store. Avoid copying the whole store on `begin`.\n",
+ "files": {
+  "store.py": "class Store:\n    def __init__(self):\n        self.data = {}\n\n    def get(self, key, default=None):\n        return self.data.get(key, default)\n\n    def set(self, key, value):\n        self.data[key] = value\n\n    def delete(self, key):\n        self.data.pop(key, None)\n\n    def count(self, value):\n        return sum(v == value for v in self.data.values())\n"
+ },
+ "tests": {
+  "visible": "from store import Store\n\ndef test_basics():\n    \"\"\"The store still works without transactions\"\"\"\n    store = Store()\n    store.set(\"a\", 1); store.set(\"b\", 1); store.delete(\"a\")\n    eq([store.get(\"a\"), store.get(\"b\"), store.count(1)], [None, 1, 1])\n\ndef test_rollback():\n    \"\"\"Rolling back restores the old value\"\"\"\n    store = Store()\n    store.set(\"a\", 1)\n    store.begin()\n    store.set(\"a\", 2)\n    eq(store.get(\"a\"), 2)\n    store.rollback()\n    eq(store.get(\"a\"), 1)\n",
+  "hidden": "from store import Store\n\ndef test_nested():\n    \"\"\"An inner rollback leaves the outer changes alone\"\"\"\n    store = Store()\n    store.begin(); store.set(\"a\", 1)\n    store.begin(); store.set(\"a\", 2); store.set(\"b\", 9)\n    store.rollback()\n    eq([store.get(\"a\"), store.get(\"b\")], [1, None])\n    store.commit()\n    eq(store.get(\"a\"), 1)\n\ndef test_inner_commit_outer_rollback():\n    \"\"\"Rolling back the outer transaction undoes a committed inner one\"\"\"\n    store = Store()\n    store.set(\"a\", 0)\n    store.begin(); store.set(\"a\", 1)\n    store.begin(); store.set(\"a\", 2); store.set(\"b\", 2)\n    store.commit()\n    eq(store.get(\"a\"), 2)\n    store.rollback()\n    eq([store.get(\"a\"), store.get(\"b\")], [0, None])\n\ndef test_delete():\n    \"\"\"Deleting can be undone, and new keys disappear\"\"\"\n    store = Store()\n    store.set(\"a\", 1)\n    store.begin(); store.delete(\"a\"); store.set(\"n\", 1); store.set(\"a\", 5)\n    store.rollback()\n    eq([store.get(\"a\"), store.get(\"n\"), store.count(1), store.count(5)], [1, None, 1, 0])\n\ndef test_nothing_open():\n    \"\"\"There must be a transaction to end\"\"\"\n    store = Store()\n    raises(RuntimeError, store.rollback)\n    store.begin(); store.commit()\n    raises(RuntimeError, store.commit)\n\ndef test_none_is_a_value():\n    \"\"\"A stored None survives a rollback\"\"\"\n    store = Store()\n    store.set(\"a\", None)\n    store.begin(); store.set(\"a\", 1); store.rollback()\n    eq([store.get(\"a\", \"gone\"), store.count(None)], [None, 1])\n\ndef test_big_store():\n    \"\"\"Many small transactions on a big store are quick\"\"\"\n    store = Store()\n    for i in range(20000):\n        store.set(i, i)\n    for i in range(2000):\n        store.begin(); store.set(i, -1); store.rollback(); store.count(i)\n    eq(store.count(-1), 0)\n"
+ }
+}

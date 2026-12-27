@@ -1,0 +1,28 @@
+{
+ "slug": "design-ticket-sales",
+ "title": "Concert ticket sales",
+ "kind": "System design",
+ "difficulty": "Medium",
+ "minutes": 45,
+ "style": "Startup",
+ "tags": [
+  "Consistency",
+  "Payments"
+ ],
+ "brief": "Design ticket sales for big concerts.\n\n- Sales open at a set time. Up to 500,000 people arrive in the first minute for 20,000 numbered seats.\n- People pick seats on a map and then have 10 minutes to pay.\n- A seat is never sold twice.\n- Payments go through another company, which is sometimes slow or down.\n",
+ "files": {
+  "answer.md": "# Concert ticket sales\n\n## Questions I'd ask first\n\n## Numbers (users, requests per second, storage)\n\n## API\n\n## Data\n\n## The main parts and how a request flows through them\n\n## What breaks first as it grows, and what I'd do\n\n## What I decided against, and why\n"
+ },
+ "checklist": [
+  "Treated the opening rush as the hard part: 25 people for every seat, all at once",
+  "Used a waiting room or queue, so the ticket system only gets as many people as it can handle",
+  "Held a seat with one atomic step, such as an update that only works if the seat is still free",
+  "Gave every hold an end time, and freed the seat even if nobody cleans up",
+  "Allowed the seat map to be slightly out of date, but never the hold itself",
+  "Made payment requests safe to repeat with a unique key",
+  "Decided what happens when a payment succeeds after the hold ended",
+  "Wrote each order's state down, so a crash halfway can be picked up again",
+  "Chose correct over available for the seats, and said why",
+  "Covered bots and limits per person"
+ ]
+}

@@ -1,0 +1,1 @@
+[{"input": {"sentence": "the quick brown fox"}, "expected": "quick"}, {"input": {"sentence": "a bb cc"}, "expected": "bb"}, {"input": {"sentence": "one"}, "expected": "one", "hidden": true}, {"input": {"sentence": "hi there everybody"}, "expected": "everybody", "hidden": true}, {"input": {"sentence": "same size word"}, "expected": "same", "hidden": true}]

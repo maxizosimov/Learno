@@ -1,0 +1,21 @@
+{
+ "slug": "csv-import",
+ "title": "The import blames the wrong rows",
+ "kind": "Debugging",
+ "difficulty": "Medium",
+ "minutes": 25,
+ "style": "Startup",
+ "tags": [
+  "Parsing",
+  "Error handling"
+ ],
+ "brief": "Customers upload a CSV of contacts. Good rows are imported and bad rows are listed with their line number, as you'd\nsee it in a text editor (the header is line 1).\n\nReports: the line numbers are off when a file has blank lines, and names such as `\"Smith, Ana\"` are rejected.\n",
+ "files": {
+  "importer.py": "from fields import split_row\n\n\ndef import_contacts(text):\n    lines = [line for line in text.splitlines() if line.strip()]\n    if not lines:\n        return {\"contacts\": [], \"errors\": []}\n    header = split_row(lines[0])\n    contacts, errors = [], []\n    for number, line in enumerate(lines[1:], start=2):\n        if not line.strip():\n            continue\n        row = split_row(line)\n        if len(row) != len(header):\n            errors.append((number, \"wrong number of columns\"))\n            continue\n        contact = dict(zip(header, row))\n        if \"@\" not in contact.get(\"email\", \"\"):\n            errors.append((number, \"bad email\"))\n            continue\n        contacts.append(contact)\n    return {\"contacts\": contacts, \"errors\": errors}\n",
+  "fields.py": "def split_row(line):\n    \"\"\"Split on commas, except inside double quotes. Two quotes in a row mean one quote.\"\"\"\n    fields, field, quoted = [], \"\", False\n    i = 0\n    while i < len(line):\n        char = line[i]\n        if char == '\"':\n            if quoted and line[i + 1 : i + 2] == '\"':\n                field += '\"'\n                i += 1\n            else:\n                quoted = not quoted\n        elif char == \",\":\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n        i += 1\n    fields.append(field.strip())\n    return fields\n"
+ },
+ "tests": {
+  "visible": "from importer import import_contacts\n\ndef test_good_rows():\n    \"\"\"Good rows are imported\"\"\"\n    eq(import_contacts(\"name,email\\nAna,ana@x.com\")[\"contacts\"], [{\"name\": \"Ana\", \"email\": \"ana@x.com\"}])\n\ndef test_line_numbers():\n    \"\"\"Blank lines count when numbering lines\"\"\"\n    eq(import_contacts(\"name,email\\n\\n\\nBo,nope\")[\"errors\"], [(4, \"bad email\")])\n",
+  "hidden": "from importer import import_contacts\n\ndef test_quotes():\n    \"\"\"A quoted field can contain commas\"\"\"\n    eq(import_contacts('name,email\\n\"Smith, Ana\",ana@x.com')[\"contacts\"], [{\"name\": \"Smith, Ana\", \"email\": \"ana@x.com\"}])\n\ndef test_escaped_quotes():\n    \"\"\"Two quotes in a row are one quote\"\"\"\n    eq(import_contacts('name,email\\n\"Ana \"\"Ace\"\" Li\",a@x.com')[\"contacts\"][0][\"name\"], 'Ana \"Ace\" Li')\n\ndef test_keeps_going():\n    \"\"\"A bad row doesn't stop the import\"\"\"\n    found = import_contacts(\"name,email\\nAna\\nBo,b@x.com\\nCy,c\")\n    eq(found[\"errors\"], [(2, \"wrong number of columns\"), (4, \"bad email\")])\n    eq([c[\"name\"] for c in found[\"contacts\"]], [\"Bo\"])\n\ndef test_empty_file():\n    \"\"\"An empty file imports nothing\"\"\"\n    eq(import_contacts(\"\"), {\"contacts\": [], \"errors\": []})\n"
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "slug": "design-metrics",
+ "title": "Metrics and alerts",
+ "kind": "System design",
+ "difficulty": "Hard",
+ "minutes": 60,
+ "style": "Startup",
+ "tags": [
+  "Time series",
+  "Streaming"
+ ],
+ "brief": "Design a monitoring product. Customers' servers send numbers such as `checkout.errors` with labels, and customers see graphs and get alerts.\n\n- 2 million data points a second from 10,000 customers.\n- Data shows up in graphs within 10 seconds. Alerts go out within a minute.\n- Full detail is kept for 15 days, and hourly numbers for a year.\n- One customer's mistake must not hurt the others.\n",
+ "files": {
+  "answer.md": "# Metrics and alerts\n\n## Questions I'd ask first\n\n## Numbers (users, requests per second, storage)\n\n## API\n\n## Data\n\n## The main parts and how a request flows through them\n\n## What breaks first as it grows, and what I'd do\n\n## What I decided against, and why\n"
+ },
+ "checklist": [
+  "Worked out the scale: 2 million points a second is over 170 billion a day, so size per point decides the cost",
+  "Put a lasting log or queue between receiving and storing, to survive peaks and outages",
+  "Chose storage made for time series, and said why it packs well",
+  "Split the data by customer and series, and by time, so old data can be dropped cheaply",
+  "Saw that too many different label values is the main danger, and set limits per customer",
+  "Made hourly summaries that can be combined, and knew that averages of percentiles are wrong",
+  "Handled late and repeated data points",
+  "Kept alerts apart from graphs, so slow graphs can't delay them",
+  "Avoided false alarms and floods: a minimum duration, grouping, and an alert when data stops coming",
+  "Kept customers apart with limits and fair sharing, for both sending and reading",
+  "Said who watches the monitoring system itself"
+ ]
+}

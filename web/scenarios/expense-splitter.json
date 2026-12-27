@@ -1,0 +1,20 @@
+{
+ "slug": "expense-splitter",
+ "title": "Who owes whom",
+ "kind": "Building",
+ "difficulty": "Medium",
+ "minutes": 40,
+ "style": "Startup",
+ "tags": [
+  "Money",
+  "Greedy"
+ ],
+ "brief": "Friends share costs on a trip and settle up at the end. Build `Trip`. Amounts are in cents.\n\n- `Trip(people)` starts with a list of names.\n- `spend(payer, amount, shared_by=None)`: `payer` paid for everyone in `shared_by` (by default, everybody). When it doesn't\n  divide evenly, the first people in `shared_by` pay one cent more.\n- `balances()`: a dict with how much each person is owed. Negative means they owe. It always adds up to 0.\n- `settle()`: a list of `(from, to, amount)` payments that brings everyone to 0. Use at most one payment fewer than\n  the number of people with a balance.\n\nRaise `ValueError` for an unknown person, an amount below 1, or an empty `shared_by`.\n",
+ "files": {
+  "trip.py": "class Trip:\n    def __init__(self, people):\n        raise NotImplementedError\n\n    def spend(self, payer, amount, shared_by=None):\n        raise NotImplementedError\n\n    def balances(self):\n        raise NotImplementedError\n\n    def settle(self):\n        raise NotImplementedError\n"
+ },
+ "tests": {
+  "visible": "from trip import Trip\n\ndef test_even():\n    \"\"\"Two people share a dinner\"\"\"\n    trip = Trip([\"ana\", \"bo\"])\n    trip.spend(\"ana\", 3000)\n    eq(trip.balances(), {\"ana\": 1500, \"bo\": -1500})\n    eq(trip.settle(), [(\"bo\", \"ana\", 1500)])\n\ndef test_some_people():\n    \"\"\"Not everyone has to share\"\"\"\n    trip = Trip([\"ana\", \"bo\", \"cy\"])\n    trip.spend(\"ana\", 1000, [\"bo\", \"cy\"])\n    eq(trip.balances(), {\"ana\": 1000, \"bo\": -500, \"cy\": -500})\n",
+  "hidden": "import random\nfrom trip import Trip\n\ndef test_cents():\n    \"\"\"Odd cents go to the first people\"\"\"\n    trip = Trip([\"ana\", \"bo\", \"cy\"])\n    trip.spend(\"cy\", 100)\n    eq(trip.balances(), {\"ana\": -34, \"bo\": -33, \"cy\": 67})\n\ndef test_settles():\n    \"\"\"The payments always settle the trip, with few payments\"\"\"\n    rng = random.Random(1)\n    for _ in range(50):\n        people = list(\"abcdefg\")\n        trip = Trip(people)\n        for _ in range(10):\n            trip.spend(rng.choice(people), rng.randint(1, 9999), rng.sample(people, rng.randint(1, 7)))\n        left = trip.balances()\n        eq(sum(left.values()), 0)\n        involved = sum(v != 0 for v in left.values())\n        payments = trip.settle()\n        for source, target, amount in payments:\n            assert amount > 0\n            left[source] += amount\n            left[target] -= amount\n        eq(set(left.values()), {0})\n        assert len(payments) <= max(0, involved - 1), f\"{len(payments)} payments for {involved} people\"\n\ndef test_settle_changes_nothing():\n    \"\"\"Asking who owes whom doesn't change the balances\"\"\"\n    trip = Trip([\"ana\", \"bo\"])\n    trip.spend(\"ana\", 10)\n    trip.settle()\n    eq(trip.balances(), {\"ana\": 5, \"bo\": -5})\n\ndef test_bad_input():\n    \"\"\"Bad input is refused and changes nothing\"\"\"\n    trip = Trip([\"ana\", \"bo\"])\n    for args in [(\"cy\", 10), (\"ana\", 0), (\"ana\", 10, []), (\"ana\", 10, [\"bo\", \"cy\"])]:\n        raises(ValueError, trip.spend, *args)\n    eq(trip.balances(), {\"ana\": 0, \"bo\": 0})\n"
+ }
+}

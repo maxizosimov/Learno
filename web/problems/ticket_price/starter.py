@@ -1,0 +1,2 @@
+def price(age):
+    pass

@@ -1,0 +1,21 @@
+{
+ "slug": "room-booking",
+ "title": "Two meetings, one room",
+ "kind": "Debugging",
+ "difficulty": "Medium",
+ "minutes": 25,
+ "style": "Startup",
+ "tags": [
+  "Intervals",
+  "State"
+ ],
+ "brief": "The booking tool has two problems:\n\n- It refuses a 10:00 to 11:00 meeting when another one ends at exactly 10:00.\n- Sometimes a long meeting is accepted on top of a short one.\n\nAfter someone cancels, the room should be free again straight away. Times are minutes since midnight.\n",
+ "files": {
+  "booking.py": "class Room:\n    def __init__(self, name):\n        self.name = name\n        self.bookings = {}\n        self.next_id = 1\n\n    def is_free(self, start, end):\n        return all(not (b_start <= start <= b_end or b_start < end < b_end) for b_start, b_end in self.bookings.values())\n\n    def book(self, start, end):\n        \"\"\"The booking's id, or None if the room is taken.\"\"\"\n        if start >= end:\n            raise ValueError(\"a meeting must end after it starts\")\n        if not self.is_free(start, end):\n            return None\n        booking_id = len(self.bookings) + 1\n        self.bookings[booking_id] = (start, end)\n        return booking_id\n\n    def cancel(self, booking_id):\n        return self.bookings.pop(booking_id, None) is not None\n",
+  "office.py": "class Office:\n    def __init__(self, rooms):\n        self.rooms = rooms\n\n    def book_any(self, start, end):\n        \"\"\"Book the first free room: (room name, booking id), or None.\"\"\"\n        for room in self.rooms:\n            booking_id = room.book(start, end)\n            if booking_id is not None:\n                return room.name, booking_id\n        return None\n"
+ },
+ "tests": {
+  "visible": "from booking import Room\n\ndef test_back_to_back():\n    \"\"\"A meeting can start when another ends\"\"\"\n    room = Room(\"Oak\")\n    assert room.book(540, 600)\n    assert room.book(600, 660), \"10:00 to 11:00 was refused\"\n\ndef test_overlap():\n    \"\"\"Meetings can't overlap\"\"\"\n    room = Room(\"Oak\")\n    room.book(540, 600)\n    eq(room.book(570, 630), None)\n",
+  "hidden": "from booking import Room\nfrom office import Office\n\ndef test_around():\n    \"\"\"A long meeting can't cover a short one\"\"\"\n    room = Room(\"Oak\")\n    room.book(600, 615)\n    eq(room.book(540, 720), None)\n    eq(room.book(605, 610), None)\n\ndef test_cancel_and_rebook():\n    \"\"\"Ids stay unique after a cancellation\"\"\"\n    room = Room(\"Oak\")\n    first, second = room.book(0, 10), room.book(10, 20)\n    assert room.cancel(first)\n    third = room.book(0, 10)\n    assert third not in (None, second), \"a new booking replaced an existing one\"\n    eq(room.is_free(10, 20), False)\n    eq(room.cancel(999), False)\n\ndef test_any_room():\n    \"\"\"The next free room is used\"\"\"\n    office = Office([Room(\"Oak\"), Room(\"Elm\")])\n    eq([office.book_any(0, 10)[0], office.book_any(5, 15)[0], office.book_any(5, 15)], [\"Oak\", \"Elm\", None])\n"
+ }
+}

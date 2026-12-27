@@ -1,0 +1,2 @@
+def squash(text):
+    pass

@@ -1,0 +1,1 @@
+[{"input": {"prices": {"tea": 3, "cake": 5}, "item": "cake"}, "expected": 5}, {"input": {"prices": {"tea": 3}, "item": "soup"}, "expected": -1}, {"input": {"prices": {}, "item": "tea"}, "expected": -1, "hidden": true}, {"input": {"prices": {"a": 0}, "item": "a"}, "expected": 0, "hidden": true}, {"input": {"prices": {"x": 9, "y": 8}, "item": "x"}, "expected": 9, "hidden": true}]

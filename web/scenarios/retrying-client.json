@@ -1,0 +1,21 @@
+{
+ "slug": "retrying-client",
+ "title": "Retries that make things worse",
+ "kind": "Debugging",
+ "difficulty": "Medium",
+ "minutes": 25,
+ "style": "Big tech",
+ "tags": [
+  "Networking",
+  "Error handling"
+ ],
+ "brief": "`call_with_retries` retries a request when the other service is briefly unavailable. After an incident, the review found:\n\n- A payment refused as invalid was sent four times.\n- With `attempts=3`, services saw a fourth request.\n- Callers got `None` where they should have seen the error.\n\nThe waits between tries should be 1, 2, 4… seconds, never more than `max_wait`, with no wait after the last try.\n",
+ "files": {
+  "errors.py": "class ServiceError(Exception):\n    \"\"\"Anything the other service can answer with.\"\"\"\n\n\nclass Unavailable(ServiceError):\n    \"\"\"Try again later.\"\"\"\n\n\nclass Rejected(ServiceError):\n    \"\"\"The request itself is wrong. Trying again won't help.\"\"\"\n",
+  "client.py": "from errors import ServiceError as Unavailable\n\n\ndef call_with_retries(request, sleep, attempts=3, max_wait=30):\n    wait = 1\n    for attempt in range(0, attempts + 1):\n        try:\n            return request()\n        except Unavailable:\n            sleep(min(wait, max_wait))\n            wait *= 2\n"
+ },
+ "tests": {
+  "visible": "from client import call_with_retries\nfrom errors import Rejected, Unavailable\n\nclass Service:\n    def __init__(self, *answers):\n        self.answers = list(answers)\n        self.calls = 0\n    def __call__(self):\n        self.calls += 1\n        answer = self.answers.pop(0)\n        if isinstance(answer, Exception):\n            raise answer\n        return answer\n\ndef test_recovers():\n    \"\"\"A short outage is retried\"\"\"\n    service, waits = Service(Unavailable(), Unavailable(), \"ok\"), []\n    eq(call_with_retries(service, waits.append), \"ok\")\n    eq(waits, [1, 2])\n\ndef test_gives_up():\n    \"\"\"After the last try the caller sees the error\"\"\"\n    service = Service(*[Unavailable() for _ in range(9)])\n    raises(Unavailable, call_with_retries, service, lambda s: None)\n",
+  "hidden": "from client import call_with_retries\nfrom errors import Rejected, Unavailable\n\ndef failing(error, calls):\n    def request():\n        calls.append(1)\n        raise error\n    return request\n\ndef test_rejected_once():\n    \"\"\"A rejected request is never sent again\"\"\"\n    calls = []\n    raises(Rejected, call_with_retries, failing(Rejected(), calls), lambda s: None)\n    eq(len(calls), 1)\n\ndef test_attempt_count():\n    \"\"\"attempts=3 means three requests and two waits\"\"\"\n    calls, waits = [], []\n    raises(Unavailable, call_with_retries, failing(Unavailable(), calls), waits.append, attempts=3)\n    eq((len(calls), waits), (3, [1, 2]))\n\ndef test_longest_wait():\n    \"\"\"Waits stop growing at max_wait\"\"\"\n    waits = []\n    raises(Unavailable, call_with_retries, failing(Unavailable(), []), waits.append, attempts=6, max_wait=5)\n    eq(waits, [1, 2, 4, 5, 5])\n\ndef test_falsy_answers():\n    \"\"\"An empty answer is still an answer\"\"\"\n    eq(call_with_retries(lambda: 0, lambda s: None), 0)\n"
+ }
+}

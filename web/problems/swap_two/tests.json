@@ -1,0 +1,1 @@
+[{"input": {"a": 1, "b": 2}, "expected": [2, 1]}, {"input": {"a": 9, "b": 9}, "expected": [9, 9]}, {"input": {"a": 0, "b": 5}, "expected": [5, 0], "hidden": true}, {"input": {"a": -1, "b": 1}, "expected": [1, -1], "hidden": true}, {"input": {"a": 100, "b": 3}, "expected": [3, 100], "hidden": true}]

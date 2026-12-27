@@ -1,0 +1,2 @@
+def different(nums):
+    pass

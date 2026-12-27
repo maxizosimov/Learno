@@ -5,44 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Learno</title>
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <span class="logo">Learno</span>
-    <select id="problem-select" aria-label="Problem"></select>
-    <span id="python-status" role="status">Loading Python…</span>
+    <a class="logo" href="#/">Learno</a>
+    <nav id="main-nav" aria-label="Main">
+      <a href="#/" data-view="home">Home</a>
+      <a href="#/practice" data-view="practice">Practice</a>
+      <a href="#/real" data-view="real">Real world</a>
+      <a href="#/read" data-view="read">Read</a>
+    </nav>
+    <span id="python-status" role="status"></span>
     <span class="spacer"></span>
-    <button id="reset-btn" class="ghost" title="Reset to starter code">Reset</button>
-    <button id="run-btn" title="Run example tests (Ctrl+Enter)" disabled>Run</button>
-    <button id="submit-btn" class="primary" title="Submit against all tests (Ctrl+Shift+Enter)" disabled>Submit</button>
+    <div id="work-controls" hidden>
+      <span id="timer" role="timer" title="Time on this one. It stops while the tab is hidden."></span>
+      <button id="restore-btn" class="ghost" hidden>Restore last code</button>
+      <button id="reset-btn" class="ghost">Reset</button>
+      <button id="giveup-btn" class="ghost" title="Save this as not solved. It comes back in three days.">Move on</button>
+      <button id="run-btn" title="Run the visible tests (Ctrl+Enter)" disabled>Run</button>
+      <button id="submit-btn" class="primary" title="Run every test (Ctrl+Shift+Enter)" disabled>Submit</button>
+    </div>
   </header>
 
-  <main>
+  <main id="page" tabindex="-1"></main>
+
+  <main id="workspace" hidden>
     <section id="side-pane">
-      <nav id="side-tabs">
-        <button id="problem-tab" class="active" aria-pressed="true">Problem</button>
+      <nav id="side-tabs" aria-label="Side panel">
+        <button id="problem-tab" class="active" aria-pressed="true">Question</button>
+        <button id="reading-tab" aria-pressed="false">Reading</button>
         <button id="coach-tab" aria-pressed="false">Coach</button>
       </nav>
 
       <div id="problem-panel">
         <h1 id="title"></h1>
         <div id="meta"></div>
+        <div id="asked-at"></div>
         <div id="description" class="markdown"></div>
       </div>
 
+      <div id="reading-panel" class="markdown reading" hidden></div>
+
       <div id="coach-panel" hidden>
-        <div class="coach-row">
-          <select id="coach-mode" aria-label="Mode" title="Coach helps with this problem; Python help answers any Python question">
-            <option value="coach">Problem coach</option>
-            <option value="python">Python help</option>
-          </select>
-          <label id="coach-think-label" title="Often better answers, but slower" hidden>
-            <input id="coach-think" type="checkbox"> Think first
-          </label>
-          <span class="spacer"></span>
-          <button id="coach-clear" class="ghost">Clear chat</button>
-        </div>
+        <p id="coach-intro">Ask about syntax, errors or how Python works. The coach can't see the question and won't help you solve it.</p>
         <div class="coach-row">
           <select id="coach-engine" aria-label="Where the model runs">
             <option value="ollama">Ollama on this computer</option>
@@ -53,6 +62,11 @@
         <div class="coach-row">
           <input id="coach-url" type="url" aria-label="Ollama address" spellcheck="false">
           <button id="coach-connect">Reconnect</button>
+          <label id="coach-think-label" title="Often better answers, but slower" hidden>
+            <input id="coach-think" type="checkbox"> Think first
+          </label>
+          <span class="spacer"></span>
+          <button id="coach-clear" class="ghost">Clear chat</button>
         </div>
         <div id="coach-status" role="status"></div>
         <div id="coach-help" hidden>
@@ -68,26 +82,28 @@
         </div>
         <div id="coach-messages" class="markdown"></div>
         <div id="coach-quick" class="coach-row">
-          <button data-ask="Give me one small hint for my next step.">Hint</button>
-          <button data-ask="Why is my code failing? Point me to the cause without fixing it.">Why is it failing?</button>
-          <button data-ask="What are the time and space complexity of my current code?">Complexity</button>
+          <button data-ask="Explain the error from my last run.">Explain my error</button>
+          <button data-ask="Is there a syntax mistake in my code? If so, which line?">Check my syntax</button>
           <span class="spacer"></span>
           <button id="coach-stop" hidden>Stop</button>
         </div>
         <form id="coach-form" class="coach-row">
-          <textarea id="coach-input" rows="2" placeholder="Ask the coach (Enter to send)" aria-label="Message"></textarea>
+          <textarea id="coach-input" rows="2" placeholder="How do I sort by the second item? (Enter to send)" aria-label="Message"></textarea>
           <button id="coach-send" class="primary">Send</button>
         </form>
       </div>
     </section>
 
     <section id="work-pane">
+      <div id="file-tabs" role="tablist" aria-label="Files" hidden></div>
       <div id="editor"></div>
       <div id="results">
         <div id="results-header">
-          <span id="status">Run your code to see results.</span>
+          <span id="status" role="status">Run your code to see results.</span>
           <span id="summary"></span>
+          <button id="about-mistake" hidden>What does this mean?</button>
         </div>
+        <div id="outcome" hidden></div>
         <div id="case-tabs"></div>
         <div id="case-detail"></div>
       </div>

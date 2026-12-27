@@ -1,0 +1,21 @@
+{
+ "slug": "write-back-cache",
+ "title": "Edits vanish under load",
+ "kind": "Debugging",
+ "difficulty": "Hard",
+ "minutes": 40,
+ "style": "Big tech",
+ "tags": [
+  "Caching",
+  "Ordering"
+ ],
+ "brief": "`DocumentCache` keeps the most recently **used** documents in memory and writes edits to storage later. When it's\nfull, the least recently used document is dropped, and must be written to storage first if it has unsaved edits.\n\nUnder load, users lose edits, and the cache drops documents people are working on. A document that hasn't changed\nshouldn't be written again.\n",
+ "files": {
+  "storage.py": "class Storage:\n    \"\"\"Stands in for the database and counts what it's asked to do.\"\"\"\n\n    def __init__(self, documents=None):\n        self.documents = dict(documents or {})\n        self.writes = []\n\n    def read(self, key):\n        return self.documents[key]\n\n    def write(self, key, text):\n        self.documents[key] = text\n        self.writes.append(key)\n",
+  "document_cache.py": "from collections import OrderedDict\n\n\nclass DocumentCache:\n    def __init__(self, storage, capacity):\n        self.storage = storage\n        self.capacity = capacity\n        self.entries = OrderedDict()  # least recently used first\n        self.unsaved = set()\n\n    def read(self, key):\n        if key in self.entries:\n            self.entries.move_to_end(key)\n            return self.entries[key]\n        text = self.storage.read(key)\n        self._keep(key, text)\n        return text\n\n    def edit(self, key, text):\n        self._keep(key, text)\n        self.unsaved.add(key)\n\n    def flush(self):\n        \"\"\"Write every unsaved edit to storage.\"\"\"\n        for key in sorted(self.unsaved):\n            self.storage.write(key, self.entries[key])\n        self.unsaved = self.unsaved\n\n    def _keep(self, key, text):\n        self.entries[key] = text\n        while len(self.entries) > self.capacity:\n            old, old_text = self.entries.popitem(last=False)\n            if old in self.unsaved:\n                self.unsaved.discard(old)\n"
+ },
+ "tests": {
+  "visible": "from document_cache import DocumentCache\nfrom storage import Storage\n\ndef test_edit_survives():\n    \"\"\"An edit is saved when its document is dropped\"\"\"\n    storage = Storage()\n    cache = DocumentCache(storage, 1)\n    cache.edit(\"a\", \"new\")\n    cache.edit(\"b\", \"text\")\n    eq(cache.read(\"a\"), \"new\")\n\ndef test_flush():\n    \"\"\"flush writes unsaved edits once\"\"\"\n    storage = Storage()\n    cache = DocumentCache(storage, 5)\n    cache.edit(\"a\", \"1\")\n    cache.flush()\n    cache.flush()\n    eq(storage.writes, [\"a\"])\n",
+  "hidden": "from document_cache import DocumentCache\nfrom storage import Storage\n\ndef test_reading_counts_as_use():\n    \"\"\"Reading a document keeps it in memory\"\"\"\n    storage = Storage({\"a\": \"A\", \"b\": \"B\", \"c\": \"C\"})\n    cache = DocumentCache(storage, 2)\n    cache.read(\"a\"); cache.read(\"b\"); cache.read(\"a\"); cache.read(\"c\")\n    eq(list(cache.entries), [\"a\", \"c\"])\n\ndef test_editing_counts_as_use():\n    \"\"\"Editing a document again keeps it in memory\"\"\"\n    cache = DocumentCache(Storage(), 2)\n    cache.edit(\"a\", \"1\"); cache.edit(\"b\", \"1\"); cache.edit(\"a\", \"2\"); cache.edit(\"c\", \"1\")\n    eq(list(cache.entries), [\"a\", \"c\"])\n\ndef test_no_needless_writes():\n    \"\"\"Documents without edits aren't written\"\"\"\n    storage = Storage({\"a\": \"A\", \"b\": \"B\"})\n    cache = DocumentCache(storage, 1)\n    cache.read(\"a\"); cache.read(\"b\"); cache.read(\"a\")\n    eq(storage.writes, [])\n\ndef test_saved_once():\n    \"\"\"A dropped document isn't written again by flush\"\"\"\n    storage = Storage()\n    cache = DocumentCache(storage, 1)\n    cache.edit(\"a\", \"1\"); cache.edit(\"b\", \"1\")\n    cache.flush()\n    eq(storage.writes, [\"a\", \"b\"])\n    eq(storage.documents, {\"a\": \"1\", \"b\": \"1\"})\n"
+ }
+}

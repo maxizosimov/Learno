@@ -1,0 +1,2 @@
+def rises(nums):
+    pass

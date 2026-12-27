@@ -1,0 +1,21 @@
+{
+ "slug": "search-phrases",
+ "title": "Phrases and exclusions in search",
+ "kind": "Extending code",
+ "difficulty": "Medium",
+ "minutes": 40,
+ "style": "Big tech",
+ "tags": [
+  "Search",
+  "Parsing"
+ ],
+ "brief": "The help centre search finds articles that contain every word of the query. Extend it:\n\n1. `\"reset password\"` in double quotes only matches those words next to each other, in that order.\n2. `-billing` leaves out articles that contain the word. `-\"credit card\"` leaves out a phrase.\n3. Results are ordered by how often the wanted words and phrases appear in total, most first. Ties are in A to Z order of the id.\n\nUpper and lower case don't matter. A query with nothing wanted in it (empty, or only exclusions) finds nothing.\n",
+ "files": {
+  "words.py": "import re\n\n\ndef words(text):\n    return re.findall(r\"[a-z0-9]+\", text.lower())\n",
+  "search.py": "from words import words\n\n\nclass Search:\n    def __init__(self):\n        self.articles = {}  # id -> its words, in order\n\n    def add(self, article_id, text):\n        self.articles[article_id] = words(text)\n\n    def find(self, query):\n        \"\"\"Ids of the articles that match.\"\"\"\n        wanted = words(query)\n        return sorted(i for i, text in self.articles.items() if wanted and all(w in text for w in wanted))\n"
+ },
+ "tests": {
+  "visible": "from search import Search\n\ndef make():\n    search = Search()\n    search.add(\"a\", \"Reset your password. The password must be new.\")\n    search.add(\"b\", \"How to reset password settings\")\n    search.add(\"c\", \"Billing and password help\")\n    return search\n\ndef test_all_words():\n    \"\"\"Every word must appear\"\"\"\n    eq(make().find(\"password reset\"), [\"a\", \"b\"])\n\ndef test_phrase():\n    \"\"\"Quoted words must be next to each other\"\"\"\n    eq(make().find('\"reset password\"'), [\"b\"])\n",
+  "hidden": "from search import Search\n\ndef make(**articles):\n    search = Search()\n    for name, text in articles.items():\n        search.add(name, text)\n    return search\n\ndef test_exclude():\n    \"\"\"A minus leaves out a word\"\"\"\n    eq(make(a=\"password help\", b=\"password billing\").find(\"password -billing\"), [\"a\"])\n\ndef test_exclude_phrase():\n    \"\"\"A minus leaves out a phrase, but not its separate words\"\"\"\n    search = make(a=\"card for credit\", b=\"pay by credit card\")\n    eq(search.find('card -\"credit card\"'), [\"a\"])\n\ndef test_order():\n    \"\"\"More mentions come first, then A to Z\"\"\"\n    eq(make(c=\"x x y\", b=\"x\", a=\"x\", d=\"x x x\").find(\"x\"), [\"d\", \"c\", \"a\", \"b\"])\n\ndef test_nothing_wanted():\n    \"\"\"Nothing wanted finds nothing\"\"\"\n    search = make(a=\"hello\")\n    eq([search.find(q) for q in (\"\", \"-bye\", '\"\"', \"?!\")], [[], [], [], []])\n\ndef test_case():\n    \"\"\"Upper and lower case don't matter\"\"\"\n    eq(make(a=\"Reset PASSWORD\").find('\"reset Password\"'), [\"a\"])\n\ndef test_dash_inside():\n    \"\"\"A dash inside a word isn't an exclusion\"\"\"\n    eq(make(a=\"sign in with a one time code\").find(\"sign-in\"), [\"a\"])\n"
+ }
+}

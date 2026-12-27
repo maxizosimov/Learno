@@ -1,0 +1,2 @@
+def profit(prices):
+    pass

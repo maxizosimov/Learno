@@ -1,27 +1,37 @@
 // Loads problems from web/problems/. The file format is described in the README.
 const ROOT = new URL("problems/", import.meta.url);
-const DIFFICULTIES = ["Easy", "Medium", "Hard"];
-// Topics in study order; the problem picker groups problems under these.
-export const CATEGORIES = [
-  "Arrays & Hashing",
-  "Two Pointers",
-  "Sliding Window",
-  "Stack",
-  "Binary Search",
-  "Linked List",
-  "Trees",
-  "Tries",
-  "Heap",
-  "Backtracking",
-  "Graphs",
-  "1-D Dynamic Programming",
-  "2-D Dynamic Programming",
-  "Greedy",
-  "Intervals",
-  "Math & Geometry",
-  "Bit Manipulation",
+// The path from first loops to the hardest topics. Each topic only needs what comes before it.
+export const STAGES = [
+  {
+    name: "Python basics",
+    about: "Small steps, one idea at a time.",
+    topics: [
+      "Numbers & Variables", "If Statements", "For Loops", "While Loops", "Strings", "Lists", "Nested Loops",
+      "Dictionaries & Sets", "Putting It Together",
+    ],
+  },
+  {
+    name: "First interview patterns",
+    about: "Loops, lists and dictionaries, used cleverly.",
+    topics: ["Arrays & Hashing", "Math & Geometry", "Two Pointers", "Stack", "Sliding Window", "Binary Search"],
+  },
+  {
+    name: "Linked data",
+    about: "Classes and recursion first, because lists and trees are built on them.",
+    topics: ["Classes", "Linked List", "Recursion", "Trees", "Heap"],
+  },
+  {
+    name: "Searching and choosing",
+    about: "Trying options, and knowing which ones to skip.",
+    topics: ["Greedy", "Intervals", "Bit Manipulation", "Tries", "Backtracking", "Graphs"],
+  },
+  {
+    name: "Dynamic programming",
+    about: "Usually the hardest topic, so it comes last.",
+    topics: ["1-D Dynamic Programming", "2-D Dynamic Programming"],
+  },
 ];
-const topic = (p) => (CATEGORIES.includes(p.category) ? CATEGORIES.indexOf(p.category) : CATEGORIES.length);
+export const CATEGORIES = STAGES.flatMap((s) => s.topics);
 
 async function getText(path) {
   const res = await fetch(new URL(path, ROOT));
@@ -29,18 +39,8 @@ async function getText(path) {
   return res.text();
 }
 
-export async function listProblems() {
-  const slugs = JSON.parse(await getText("index.json"));
-  const problems = await Promise.all(
-    slugs.map(async (slug) => ({ slug, ...JSON.parse(await getText(`${slug}/meta.json`)) }))
-  );
-  return problems.sort(
-    (a, b) =>
-      topic(a) - topic(b) ||
-      DIFFICULTIES.indexOf(a.difficulty) - DIFFICULTIES.indexOf(b.difficulty) ||
-      a.title.localeCompare(b.title)
-  );
-}
+/** [{ slug, title, difficulty, category, tags, order }], where `order` sorts a topic from easy to hard. */
+export const listProblems = async () => JSON.parse(await getText("index.json"));
 
 export async function getProblem(slug) {
   const [metaText, description, starterCode, testsText] = await Promise.all(

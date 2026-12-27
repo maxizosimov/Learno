@@ -1,0 +1,2 @@
+def halvings(n):
+    pass

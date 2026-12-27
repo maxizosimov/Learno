@@ -1,0 +1,20 @@
+{
+ "slug": "template-engine",
+ "title": "Email templates",
+ "kind": "Building",
+ "difficulty": "Medium",
+ "minutes": 50,
+ "style": "Startup",
+ "tags": [
+  "Parsing",
+  "Recursion"
+ ],
+ "brief": "Build `render(template, data)` for marketing emails:\n\n- `{{ name }}` puts in a value. `{{ user.city }}` reaches into nested dicts. A missing value raises `TemplateError`.\n- Values are HTML-escaped (`& < > \"`). `{{ raw name }}` doesn't escape.\n- `{% if name %}…{% end %}` shows the inside if the value is truthy. Here a missing value counts as false.\n- `{% for item in items %}…{% end %}` repeats the inside. `item` is only known inside the loop.\n- Blocks can be nested. A block that's never closed, an `end` too many or an unknown tag raises `TemplateError`.\n",
+ "files": {
+  "template.py": "class TemplateError(Exception):\n    pass\n\n\ndef render(template, data):\n    raise NotImplementedError\n"
+ },
+ "tests": {
+  "visible": "from template import TemplateError, render\n\ndef test_values():\n    \"\"\"Values are filled in\"\"\"\n    eq(render(\"Hi {{ name }} from {{user.city}}!\", {\"name\": \"Ana\", \"user\": {\"city\": \"Oslo\"}}), \"Hi Ana from Oslo!\")\n\ndef test_loop():\n    \"\"\"A loop repeats its inside\"\"\"\n    eq(render(\"{% for x in items %}[{{ x }}]{% end %}\", {\"items\": [1, 2]}), \"[1][2]\")\n\ndef test_if():\n    \"\"\"An if hides its inside\"\"\"\n    eq([render(\"a{% if vip %}b{% end %}c\", {\"vip\": v}) for v in (True, False)], [\"abc\", \"ac\"])\n",
+  "hidden": "from template import TemplateError, render\n\ndef test_escape():\n    \"\"\"Values are escaped once, unless they're raw\"\"\"\n    eq(render(\"{{ x }} {{ raw x }}\", {\"x\": '<b>\"A&B\"</b>'}), '&lt;b&gt;&quot;A&amp;B&quot;&lt;/b&gt; <b>\"A&B\"</b>')\n\ndef test_values_are_not_templates():\n    \"\"\"A value that looks like a tag stays text\"\"\"\n    eq(render(\"{{ x }}\", {\"x\": \"{% end %}\"}), \"{% end %}\")\n\ndef test_nested():\n    \"\"\"Blocks can be nested\"\"\"\n    text = \"{% for u in users %}{% if u.admin %}{% for r in u.roles %}{{ u.name }}:{{ r }} {% end %}{% end %}{% end %}\"\n    users = [{\"name\": \"a\", \"admin\": True, \"roles\": [1, 2]}, {\"name\": \"b\", \"admin\": False, \"roles\": [3]}]\n    eq(render(text, {\"users\": users}), \"a:1 a:2 \")\n\ndef test_missing():\n    \"\"\"A missing value is an error, but not in an if or a hidden block\"\"\"\n    raises(TemplateError, render, \"{{ x }}\", {})\n    raises(TemplateError, render, \"{% for x in xs %}{% end %}\", {})\n    eq(render(\"{% if x %}{{ x }}{% end %}ok\", {}), \"ok\")\n\ndef test_loop_variable():\n    \"\"\"The loop variable is gone after the loop, and hides an outer one inside it\"\"\"\n    raises(TemplateError, render, \"{% for x in xs %}{% end %}{{ x }}\", {\"xs\": [1]})\n    eq(render(\"{% for x in xs %}{{ x }}{% end %}{{ x }}\", {\"xs\": [1, 2], \"x\": 9}), \"129\")\n\ndef test_broken():\n    \"\"\"Broken templates are refused, even inside hidden blocks\"\"\"\n    for text in (\"{% if x %}\", \"{% end %}\", \"{% nope %}\", \"{% for x %}{% end %}\", \"{% if x %}{% nope %}{% end %}{% end %}\",\n                 \"{% for x in xs %}{% if y %}{% end %}\"):\n        raises(TemplateError, render, text, {\"x\": 0, \"xs\": []})\n\ndef test_plain():\n    \"\"\"Text without tags is unchanged\"\"\"\n    eq(render(\"a { b } 100%\\n\", {}), \"a { b } 100%\\n\")\n"
+ }
+}

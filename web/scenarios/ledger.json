@@ -1,0 +1,21 @@
+{
+ "slug": "ledger",
+ "title": "Money goes missing",
+ "kind": "Debugging",
+ "difficulty": "Hard",
+ "minutes": 40,
+ "style": "Startup",
+ "tags": [
+  "Money",
+  "Atomicity"
+ ],
+ "brief": "The finance team's books don't balance. All amounts are whole cents. They found:\n\n- After some failed transfers, money left one account and never arrived.\n- Splitting $10.00 three ways pays out $9.99.\n\nA transfer either happens completely or not at all, and the history lists only transfers that happened. When a split\nisn't even, the first accounts get the extra cents.\n",
+ "files": {
+  "accounts.py": "class InsufficientFunds(Exception):\n    pass\n\n\nclass Accounts:\n    def __init__(self, balances):\n        self.balances = dict(balances)\n\n    def check(self, name):\n        if name not in self.balances:\n            raise KeyError(name)\n\n    def add(self, name, amount):\n        self.check(name)\n        if self.balances[name] + amount < 0:\n            raise InsufficientFunds(name)\n        self.balances[name] += amount\n\n    def total(self):\n        return sum(self.balances.values())\n",
+  "ledger.py": "class Ledger:\n    def __init__(self, accounts):\n        self.accounts = accounts\n        self.history = []\n\n    def transfer(self, source, target, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self.accounts.add(source, -amount)\n        self.accounts.add(target, amount)\n        self.history.append((source, target, amount))\n\n    def split(self, source, targets, amount):\n        \"\"\"Pay `amount` out to `targets` as evenly as possible.\"\"\"\n        if amount < len(targets) or not targets:\n            raise ValueError(\"every target must get at least one cent\")\n        for target in targets:\n            self.accounts.check(target)\n        share, extra = divmod(amount, len(targets))\n        for i, target in enumerate(targets):\n            self.transfer(source, target, share)\n"
+ },
+ "tests": {
+  "visible": "from accounts import Accounts, InsufficientFunds\nfrom ledger import Ledger\n\ndef test_transfer():\n    \"\"\"A transfer moves money\"\"\"\n    accounts = Accounts({\"a\": 100, \"b\": 0})\n    Ledger(accounts).transfer(\"a\", \"b\", 30)\n    eq(accounts.balances, {\"a\": 70, \"b\": 30})\n\ndef test_unknown_target():\n    \"\"\"A transfer to nobody leaves the money where it was\"\"\"\n    accounts = Accounts({\"a\": 100})\n    raises(KeyError, Ledger(accounts).transfer, \"a\", \"ghost\", 30)\n    eq(accounts.balances, {\"a\": 100})\n",
+  "hidden": "from accounts import Accounts, InsufficientFunds\nfrom ledger import Ledger\n\ndef test_split_evenly():\n    \"\"\"Splitting $10.00 three ways pays out $10.00\"\"\"\n    accounts = Accounts({\"a\": 1000, \"x\": 0, \"y\": 0, \"z\": 0})\n    Ledger(accounts).split(\"a\", [\"x\", \"y\", \"z\"], 1000)\n    eq(accounts.balances, {\"a\": 0, \"x\": 334, \"y\": 333, \"z\": 333})\n\ndef test_split_is_all_or_nothing():\n    \"\"\"A split that can't be paid in full pays nobody\"\"\"\n    accounts = Accounts({\"a\": 100, \"x\": 0, \"y\": 0})\n    ledger = Ledger(accounts)\n    raises(InsufficientFunds, ledger.split, \"a\", [\"x\", \"y\"], 150)\n    raises(KeyError, ledger.split, \"a\", [\"x\", \"ghost\"], 50)\n    eq(accounts.balances, {\"a\": 100, \"x\": 0, \"y\": 0})\n    eq(ledger.history, [])\n\ndef test_history():\n    \"\"\"The history lists only what happened\"\"\"\n    accounts = Accounts({\"a\": 10, \"b\": 0})\n    ledger = Ledger(accounts)\n    raises(InsufficientFunds, ledger.transfer, \"a\", \"b\", 11)\n    raises(ValueError, ledger.transfer, \"a\", \"b\", 0)\n    ledger.transfer(\"a\", \"b\", 10)\n    eq(ledger.history, [(\"a\", \"b\", 10)])\n"
+ }
+}

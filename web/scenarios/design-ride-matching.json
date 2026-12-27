@@ -1,0 +1,29 @@
+{
+ "slug": "design-ride-matching",
+ "title": "Ride matching",
+ "kind": "System design",
+ "difficulty": "Hard",
+ "minutes": 60,
+ "style": "Big tech",
+ "tags": [
+  "Location",
+  "Real time"
+ ],
+ "brief": "Design the part of a ride app that matches riders with nearby drivers.\n\n- 1 million drivers online send their location every 4 seconds.\n- 200 ride requests a second at peak in the whole world, with sudden peaks in one city.\n- A rider gets a driver within 10 seconds. A driver never gets two rides at once.\n- A city keeps working when another region is down.\n",
+ "files": {
+  "answer.md": "# Ride matching\n\n## Questions I'd ask first\n\n## Numbers (users, requests per second, storage)\n\n## API\n\n## Data\n\n## The main parts and how a request flows through them\n\n## What breaks first as it grows, and what I'd do\n\n## What I decided against, and why\n"
+ },
+ "checklist": [
+  "Worked out the scale: 250,000 location updates a second is the big number, not the ride requests",
+  "Kept current locations in memory, and didn't write every update to the main database",
+  "Divided the map into cells (geohash, S2 or H3) to find drivers nearby",
+  "Searched the neighbouring cells too, and handled cells that are nearly empty or very full",
+  "Ranked by travel time instead of distance in a straight line",
+  "Reserved a driver with one atomic step that ends by itself, so nobody gets two offers",
+  "Handled drivers who say no, don't answer or lose their connection",
+  "Split the system by city or region, so a failure stays local",
+  "Described a ride as a set of states with allowed steps, stored safely",
+  "Said how a sudden peak in one city is handled, including one cell that gets most of the traffic",
+  "Compared matching each request at once with matching in small batches"
+ ]
+}

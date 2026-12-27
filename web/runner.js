@@ -24,7 +24,14 @@ export function warmUp() {
 }
 
 /** Run `code` and return a verdict. `problem.metaText` and `problem.testsText` are the raw files. */
-export async function runSolution(code, problem, includeHidden) {
+export const runSolution = (code, problem, includeHidden) =>
+  run({ code, meta: problem.metaText, tests: problem.testsText, includeHidden });
+
+/** Run a real-world exercise: `files` is { name: text } and `tests` is { visible, hidden }. */
+export const runExercise = (files, tests, includeHidden) =>
+  run({ files: JSON.stringify(files), tests: JSON.stringify(tests), includeHidden });
+
+async function run(message) {
   const ready = warmUp();
   const { worker } = next;
   next = undefined;
@@ -47,7 +54,7 @@ export async function runSolution(code, problem, includeHidden) {
         resolve(JSON.parse(data.result));
       };
       worker.onerror = (e) => crash(e.message || "unknown error");
-      worker.postMessage({ code, meta: problem.metaText, tests: problem.testsText, includeHidden });
+      worker.postMessage(message);
     });
   } finally {
     worker.terminate();

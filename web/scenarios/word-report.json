@@ -1,0 +1,20 @@
+{
+ "slug": "word-report",
+ "title": "Word report",
+ "kind": "Building",
+ "difficulty": "Easy",
+ "minutes": 25,
+ "style": "Startup",
+ "tags": [
+  "Strings",
+  "Counting"
+ ],
+ "brief": "Build `report(text, top=3)`, the heart of a small writing tool. It returns a dict:\n\n- `words`: how many words there are. A word is made of letters and apostrophes, such as `don't`, and has at least one letter.\n- `longest`: the longest word, in lower case. The first one wins a tie. `None` if there are no words.\n- `top`: the `top` most used words as `(word, count)`, most used first, ties in A to Z order.\n\nUpper and lower case don't matter.\n",
+ "files": {
+  "report.py": "def report(text, top=3):\n    raise NotImplementedError\n"
+ },
+ "tests": {
+  "visible": "from report import report\n\ndef test_example():\n    \"\"\"A short text\"\"\"\n    eq(report(\"The cat saw the dog. The end!\"), {\"words\": 7, \"longest\": \"the\", \"top\": [(\"the\", 3), (\"cat\", 1), (\"dog\", 1)]})\n\ndef test_apostrophe():\n    \"\"\"don't is one word\"\"\"\n    eq(report(\"Don't, don't!\")[\"top\"], [(\"don't\", 2)])\n",
+  "hidden": "from report import report\n\ndef test_empty():\n    \"\"\"No words\"\"\"\n    eq(report(\"  123 ... ' \"), {\"words\": 0, \"longest\": None, \"top\": []})\n\ndef test_top():\n    \"\"\"The number of top words can be chosen\"\"\"\n    eq(report(\"b b a a c\", top=2)[\"top\"], [(\"a\", 2), (\"b\", 2)])\n    eq(report(\"a b\", top=0)[\"top\"], [])\n\ndef test_longest():\n    \"\"\"The first longest word wins\"\"\"\n    eq(report(\"one THREE seven\")[\"longest\"], \"three\")\n"
+ }
+}
