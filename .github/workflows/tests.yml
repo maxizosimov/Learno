@@ -43,7 +43,7 @@ jobs:
             $js = Invoke-WebRequest http://localhost:8000/worker.js
             if ("$($js.Headers['Content-Type'])" -notlike 'text/javascript*') { throw "wrong type for worker.js" }
             $index = Invoke-RestMethod http://localhost:8000/problems/index.json
-            if ($index -notcontains 'two_sum') { throw "problems are missing" }
+            if ($index.slug -notcontains 'two_sum') { throw "problems are missing" }
           } finally {
             taskkill /T /F /PID $p.Id | Out-Null
           }

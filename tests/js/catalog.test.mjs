@@ -6,7 +6,8 @@ const web = new URL("../../web/", import.meta.url);
 // Serve web/ the way a static site would: no server, so no question bank.
 globalThis.fetch = async (path) => {
   try {
-    const text = await readFile(new URL(path, web), "utf8");
+    // Git may check files out with Windows line endings.
+    const text = (await readFile(new URL(path, web), "utf8")).replaceAll("\r\n", "\n");
     return { ok: true, status: 200, json: async () => JSON.parse(text), text: async () => text };
   } catch {
     return { ok: false, status: 404 };
