@@ -1,0 +1,28 @@
+{
+ "slug": "design-photo-upload",
+ "title": "Photo uploads",
+ "kind": "System design",
+ "difficulty": "Easy",
+ "minutes": 35,
+ "style": "Startup",
+ "tags": [
+  "Storage",
+  "Queues"
+ ],
+ "brief": "Design photo uploads for a marketplace app where people sell second-hand things.\n\n- 200,000 photos a day, up to 15 MB each, mostly from phones on bad connections.\n- Every photo is shown in three sizes.\n- A photo must appear in the listing within a few seconds.\n- The team is four engineers.\n",
+ "files": {
+  "answer.md": "# Photo uploads\n\n## Questions I'd ask first\n\n## Numbers (users, requests per second, storage)\n\n## API\n\n## Data\n\n## The main parts and how a request flows through them\n\n## What breaks first as it grows, and what I'd do\n\n## What I decided against, and why\n"
+ },
+ "checklist": [
+  "Worked out the scale: a few uploads a second, and a few terabytes a day at worst",
+  "Sent photos straight from the phone to file storage with a short-lived signed link, not through the app servers",
+  "Kept the photos in file storage and only their details in the database",
+  "Made the three sizes in the background, from a queue",
+  "Made that work safe to repeat, because a queue can deliver a job twice",
+  "Showed something useful while the sizes aren't ready yet",
+  "Served photos through a CDN, with addresses that never change content",
+  "Handled failed and abandoned uploads: retry, resume and clean up",
+  "Checked file type and size on the server, and removed the location from the photo",
+  "Kept it small enough for four engineers, using managed services"
+ ]
+}

@@ -1,0 +1,1 @@
+[{"input": {"moves": "UUR"}, "expected": [1, 2]}, {"input": {"moves": "LD"}, "expected": [-1, -1]}, {"input": {"moves": ""}, "expected": [0, 0], "hidden": true}, {"input": {"moves": "UDLR"}, "expected": [0, 0], "hidden": true}, {"input": {"moves": "RRRRU"}, "expected": [4, 1], "hidden": true}]

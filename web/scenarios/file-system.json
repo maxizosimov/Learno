@@ -1,0 +1,20 @@
+{
+ "slug": "file-system",
+ "title": "In-memory file system",
+ "kind": "Building",
+ "difficulty": "Medium",
+ "minutes": 45,
+ "style": "Big tech",
+ "tags": [
+  "Trees",
+  "Parsing"
+ ],
+ "brief": "Build `FileSystem`. Paths start with `/` and use `/` between names.\n\n- `mkdir(path)`: make a folder, and any missing ones above it. Fine if it already exists.\n- `write(path, text)`: create or replace a file. Its folder must exist.\n- `read(path)`: a file's text.\n- `ls(path)`: names in a folder, A to Z. For a file, just its own name.\n- `move(source, target)`: move or rename a file or folder. `target` is the new full path and must not exist yet.\n- `size(path)`: the length of a file's text, or of everything inside a folder.\n\nRaise `FileNotFoundError` when something is missing, `FileExistsError` when something is in the way (such as a file where\na folder is needed), and `ValueError` when a folder would be moved into itself.\n",
+ "files": {
+  "filesystem.py": "class FileSystem:\n    def mkdir(self, path):\n        raise NotImplementedError\n\n    def write(self, path, text):\n        raise NotImplementedError\n\n    def read(self, path):\n        raise NotImplementedError\n\n    def ls(self, path):\n        raise NotImplementedError\n\n    def move(self, source, target):\n        raise NotImplementedError\n\n    def size(self, path):\n        raise NotImplementedError\n"
+ },
+ "tests": {
+  "visible": "from filesystem import FileSystem\n\ndef test_files():\n    \"\"\"Write a file and read it back\"\"\"\n    fs = FileSystem()\n    fs.mkdir(\"/docs/work\")\n    fs.write(\"/docs/work/plan.txt\", \"ship it\")\n    eq(fs.read(\"/docs/work/plan.txt\"), \"ship it\")\n    eq(fs.ls(\"/docs/work\"), [\"plan.txt\"])\n\ndef test_root():\n    \"\"\"The root folder lists everything in A to Z order\"\"\"\n    fs = FileSystem()\n    fs.mkdir(\"/b\"); fs.write(\"/a\", \"\")\n    eq(fs.ls(\"/\"), [\"a\", \"b\"])\n",
+  "hidden": "from filesystem import FileSystem\n\ndef make():\n    fs = FileSystem()\n    fs.mkdir(\"/a/b\")\n    fs.write(\"/a/one\", \"123\"); fs.write(\"/a/b/two\", \"45\")\n    return fs\n\ndef test_missing():\n    \"\"\"Missing files and folders are reported\"\"\"\n    fs = make()\n    raises(FileNotFoundError, fs.read, \"/nope\")\n    raises(FileNotFoundError, fs.ls, \"/a/x\")\n    raises(FileNotFoundError, fs.write, \"/x/y\", \"\")\n\ndef test_in_the_way():\n    \"\"\"Files and folders can't replace each other\"\"\"\n    fs = make()\n    raises(FileExistsError, fs.mkdir, \"/a/one/deeper\")\n    raises(FileExistsError, fs.write, \"/a/b\", \"\")\n    fs.mkdir(\"/a/b\")\n    eq(fs.read(\"/a/b/two\"), \"45\")\n\ndef test_list_file():\n    \"\"\"Listing a file gives its name\"\"\"\n    eq(make().ls(\"/a/one\"), [\"one\"])\n\ndef test_move():\n    \"\"\"Moving a folder takes everything in it along\"\"\"\n    fs = make()\n    fs.move(\"/a/b\", \"/c\")\n    eq([fs.ls(\"/\"), fs.ls(\"/a\"), fs.read(\"/c/two\")], [[\"a\", \"c\"], [\"one\"], \"45\"])\n\ndef test_bad_moves():\n    \"\"\"Moves that can't work change nothing\"\"\"\n    fs = make()\n    raises(ValueError, fs.move, \"/a\", \"/a/b/a\")\n    raises(FileExistsError, fs.move, \"/a/one\", \"/a/b/two\")\n    raises(FileNotFoundError, fs.move, \"/x\", \"/y\")\n    raises(FileNotFoundError, fs.move, \"/a/one\", \"/x/one\")\n    eq([fs.read(\"/a/one\"), fs.size(\"/\")], [\"123\", 5])\n\ndef test_size():\n    \"\"\"A folder's size is everything inside it\"\"\"\n    eq([make().size(p) for p in (\"/\", \"/a/b\", \"/a/one\")], [5, 2, 3])\n"
+ }
+}

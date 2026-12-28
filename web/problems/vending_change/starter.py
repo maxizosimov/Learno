@@ -1,0 +1,2 @@
+def change(amount):
+    pass

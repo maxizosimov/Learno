@@ -1,0 +1,484 @@
+[
+ {
+  "slug": "cart-totals",
+  "title": "Checkout totals are wrong",
+  "kind": "Debugging",
+  "difficulty": "Easy",
+  "minutes": 15,
+  "style": "Startup",
+  "tags": [
+   "Money",
+   "Boundaries"
+  ]
+ },
+ {
+  "slug": "access-log-report",
+  "title": "The error report misses errors",
+  "kind": "Debugging",
+  "difficulty": "Easy",
+  "minutes": 15,
+  "style": "Big tech",
+  "tags": [
+   "Parsing",
+   "Strings"
+  ]
+ },
+ {
+  "slug": "pagination",
+  "title": "The last page is missing",
+  "kind": "Debugging",
+  "difficulty": "Easy",
+  "minutes": 15,
+  "style": "Startup",
+  "tags": [
+   "Boundaries",
+   "APIs"
+  ]
+ },
+ {
+  "slug": "team-roster",
+  "title": "New teams start with someone else's members",
+  "kind": "Debugging",
+  "difficulty": "Easy",
+  "minutes": 15,
+  "style": "Big tech",
+  "tags": [
+   "Python traps",
+   "State"
+  ]
+ },
+ {
+  "slug": "expiring-cache",
+  "title": "The cache serves old data",
+  "kind": "Debugging",
+  "difficulty": "Medium",
+  "minutes": 25,
+  "style": "Big tech",
+  "tags": [
+   "Caching",
+   "Time"
+  ]
+ },
+ {
+  "slug": "room-booking",
+  "title": "Two meetings, one room",
+  "kind": "Debugging",
+  "difficulty": "Medium",
+  "minutes": 25,
+  "style": "Startup",
+  "tags": [
+   "Intervals",
+   "State"
+  ]
+ },
+ {
+  "slug": "api-rate-limiter",
+  "title": "The rate limiter blocks good customers",
+  "kind": "Debugging",
+  "difficulty": "Medium",
+  "minutes": 25,
+  "style": "Big tech",
+  "tags": [
+   "Rate limiting",
+   "Queues"
+  ]
+ },
+ {
+  "slug": "csv-import",
+  "title": "The import blames the wrong rows",
+  "kind": "Debugging",
+  "difficulty": "Medium",
+  "minutes": 25,
+  "style": "Startup",
+  "tags": [
+   "Parsing",
+   "Error handling"
+  ]
+ },
+ {
+  "slug": "warehouse-cleanup",
+  "title": "Sold-out items won't go away",
+  "kind": "Debugging",
+  "difficulty": "Medium",
+  "minutes": 20,
+  "style": "Big tech",
+  "tags": [
+   "Python traps",
+   "Aliasing"
+  ]
+ },
+ {
+  "slug": "retrying-client",
+  "title": "Retries that make things worse",
+  "kind": "Debugging",
+  "difficulty": "Medium",
+  "minutes": 25,
+  "style": "Big tech",
+  "tags": [
+   "Networking",
+   "Error handling"
+  ]
+ },
+ {
+  "slug": "write-back-cache",
+  "title": "Edits vanish under load",
+  "kind": "Debugging",
+  "difficulty": "Hard",
+  "minutes": 40,
+  "style": "Big tech",
+  "tags": [
+   "Caching",
+   "Ordering"
+  ]
+ },
+ {
+  "slug": "ledger",
+  "title": "Money goes missing",
+  "kind": "Debugging",
+  "difficulty": "Hard",
+  "minutes": 40,
+  "style": "Startup",
+  "tags": [
+   "Money",
+   "Atomicity"
+  ]
+ },
+ {
+  "slug": "build-order",
+  "title": "The build says there's a loop. There isn't.",
+  "kind": "Debugging",
+  "difficulty": "Hard",
+  "minutes": 35,
+  "style": "Big tech",
+  "tags": [
+   "Graphs",
+   "Recursion"
+  ]
+ },
+ {
+  "slug": "event-bus",
+  "title": "Some listeners never hear the news",
+  "kind": "Debugging",
+  "difficulty": "Hard",
+  "minutes": 35,
+  "style": "Startup",
+  "tags": [
+   "Callbacks",
+   "Python traps"
+  ]
+ },
+ {
+  "slug": "todo-filters",
+  "title": "Add filters to a to-do list",
+  "kind": "Extending code",
+  "difficulty": "Easy",
+  "minutes": 25,
+  "style": "Startup",
+  "tags": [
+   "Filtering",
+   "Sorting"
+  ]
+ },
+ {
+  "slug": "short-links",
+  "title": "Custom and expiring short links",
+  "kind": "Extending code",
+  "difficulty": "Easy",
+  "minutes": 25,
+  "style": "Startup",
+  "tags": [
+   "APIs",
+   "Validation"
+  ]
+ },
+ {
+  "slug": "report-formats",
+  "title": "A second format for the sales report",
+  "kind": "Extending code",
+  "difficulty": "Easy",
+  "minutes": 25,
+  "style": "Big tech",
+  "tags": [
+   "Refactoring",
+   "Formatting"
+  ]
+ },
+ {
+  "slug": "store-transactions",
+  "title": "Transactions for a key-value store",
+  "kind": "Extending code",
+  "difficulty": "Medium",
+  "minutes": 40,
+  "style": "Big tech",
+  "tags": [
+   "State",
+   "Transactions"
+  ]
+ },
+ {
+  "slug": "search-phrases",
+  "title": "Phrases and exclusions in search",
+  "kind": "Extending code",
+  "difficulty": "Medium",
+  "minutes": 40,
+  "style": "Big tech",
+  "tags": [
+   "Search",
+   "Parsing"
+  ]
+ },
+ {
+  "slug": "feature-flags",
+  "title": "Roll a feature out to 10% of users",
+  "kind": "Extending code",
+  "difficulty": "Medium",
+  "minutes": 35,
+  "style": "Startup",
+  "tags": [
+   "Hashing",
+   "Rules"
+  ]
+ },
+ {
+  "slug": "invoice-tax",
+  "title": "Tax for more than one country",
+  "kind": "Extending code",
+  "difficulty": "Medium",
+  "minutes": 35,
+  "style": "Startup",
+  "tags": [
+   "Money",
+   "Rules"
+  ]
+ },
+ {
+  "slug": "spreadsheet-formulas",
+  "title": "Formulas for a spreadsheet",
+  "kind": "Extending code",
+  "difficulty": "Hard",
+  "minutes": 60,
+  "style": "Big tech",
+  "tags": [
+   "Graphs",
+   "Parsing",
+   "Caching"
+  ]
+ },
+ {
+  "slug": "job-queue",
+  "title": "Priorities, delays and retries for a job queue",
+  "kind": "Extending code",
+  "difficulty": "Hard",
+  "minutes": 60,
+  "style": "Startup",
+  "tags": [
+   "Queues",
+   "Heaps",
+   "Reliability"
+  ]
+ },
+ {
+  "slug": "word-report",
+  "title": "Word report",
+  "kind": "Building",
+  "difficulty": "Easy",
+  "minutes": 25,
+  "style": "Startup",
+  "tags": [
+   "Strings",
+   "Counting"
+  ]
+ },
+ {
+  "slug": "tic-tac-toe",
+  "title": "Tic-tac-toe",
+  "kind": "Building",
+  "difficulty": "Easy",
+  "minutes": 30,
+  "style": "Big tech",
+  "tags": [
+   "State",
+   "Grids"
+  ]
+ },
+ {
+  "slug": "layered-config",
+  "title": "Layered settings",
+  "kind": "Building",
+  "difficulty": "Easy",
+  "minutes": 25,
+  "style": "Startup",
+  "tags": [
+   "Dictionaries",
+   "Recursion"
+  ]
+ },
+ {
+  "slug": "file-system",
+  "title": "In-memory file system",
+  "kind": "Building",
+  "difficulty": "Medium",
+  "minutes": 45,
+  "style": "Big tech",
+  "tags": [
+   "Trees",
+   "Parsing"
+  ]
+ },
+ {
+  "slug": "calculator",
+  "title": "Calculator with variables",
+  "kind": "Building",
+  "difficulty": "Medium",
+  "minutes": 45,
+  "style": "Big tech",
+  "tags": [
+   "Parsing",
+   "Recursion"
+  ]
+ },
+ {
+  "slug": "expense-splitter",
+  "title": "Who owes whom",
+  "kind": "Building",
+  "difficulty": "Medium",
+  "minutes": 40,
+  "style": "Startup",
+  "tags": [
+   "Money",
+   "Greedy"
+  ]
+ },
+ {
+  "slug": "template-engine",
+  "title": "Email templates",
+  "kind": "Building",
+  "difficulty": "Medium",
+  "minutes": 50,
+  "style": "Startup",
+  "tags": [
+   "Parsing",
+   "Recursion"
+  ]
+ },
+ {
+  "slug": "web-router",
+  "title": "Web router with middleware",
+  "kind": "Building",
+  "difficulty": "Hard",
+  "minutes": 60,
+  "style": "Startup",
+  "tags": [
+   "APIs",
+   "Functions"
+  ]
+ },
+ {
+  "slug": "query-engine",
+  "title": "A tiny SQL engine",
+  "kind": "Building",
+  "difficulty": "Hard",
+  "minutes": 70,
+  "style": "Big tech",
+  "tags": [
+   "Parsing",
+   "Data"
+  ]
+ },
+ {
+  "slug": "design-short-links",
+  "title": "A link shortener",
+  "kind": "System design",
+  "difficulty": "Easy",
+  "minutes": 35,
+  "style": "Big tech",
+  "tags": [
+   "Storage",
+   "Caching"
+  ]
+ },
+ {
+  "slug": "design-photo-upload",
+  "title": "Photo uploads",
+  "kind": "System design",
+  "difficulty": "Easy",
+  "minutes": 35,
+  "style": "Startup",
+  "tags": [
+   "Storage",
+   "Queues"
+  ]
+ },
+ {
+  "slug": "design-leaderboard",
+  "title": "A game leaderboard",
+  "kind": "System design",
+  "difficulty": "Easy",
+  "minutes": 35,
+  "style": "Startup",
+  "tags": [
+   "Sorted data",
+   "Caching"
+  ]
+ },
+ {
+  "slug": "design-chat",
+  "title": "Group chat",
+  "kind": "System design",
+  "difficulty": "Medium",
+  "minutes": 45,
+  "style": "Big tech",
+  "tags": [
+   "Real time",
+   "Ordering"
+  ]
+ },
+ {
+  "slug": "design-news-feed",
+  "title": "A social feed",
+  "kind": "System design",
+  "difficulty": "Medium",
+  "minutes": 45,
+  "style": "Big tech",
+  "tags": [
+   "Fan-out",
+   "Caching"
+  ]
+ },
+ {
+  "slug": "design-ticket-sales",
+  "title": "Concert ticket sales",
+  "kind": "System design",
+  "difficulty": "Medium",
+  "minutes": 45,
+  "style": "Startup",
+  "tags": [
+   "Consistency",
+   "Payments"
+  ]
+ },
+ {
+  "slug": "design-ride-matching",
+  "title": "Ride matching",
+  "kind": "System design",
+  "difficulty": "Hard",
+  "minutes": 60,
+  "style": "Big tech",
+  "tags": [
+   "Location",
+   "Real time"
+  ]
+ },
+ {
+  "slug": "design-metrics",
+  "title": "Metrics and alerts",
+  "kind": "System design",
+  "difficulty": "Hard",
+  "minutes": 60,
+  "style": "Startup",
+  "tags": [
+   "Time series",
+   "Streaming"
+  ]
+ }
+]

@@ -1,0 +1,2 @@
+def ways(n):
+    pass

@@ -1,0 +1,21 @@
+{
+ "slug": "expiring-cache",
+ "title": "The cache serves old data",
+ "kind": "Debugging",
+ "difficulty": "Medium",
+ "minutes": 25,
+ "style": "Big tech",
+ "tags": [
+  "Caching",
+  "Time"
+ ],
+ "brief": "`TTLCache` keeps values for a limited time. The pricing team reports that a busy product page kept showing\nyesterday's price all day, while pages nobody visits update fine. Memory use also grows without end.\n\nAn entry lives for `ttl` seconds after it was **written**. At exactly `ttl` seconds it's gone.\n",
+ "files": {
+  "cache.py": "class TTLCache:\n    def __init__(self, ttl, clock):\n        self.ttl = ttl\n        self.clock = clock\n        self.entries = {}  # key -> (value, time written)\n\n    def set(self, key, value):\n        self.entries[key] = (value, self.clock())\n\n    def get(self, key, default=None):\n        if key not in self.entries:\n            return default\n        value, written = self.entries[key]\n        if self.expired(written):\n            del self.entries[key]\n            return default\n        self.entries[key] = (value, self.clock())\n        return value\n\n    def expired(self, written):\n        return self.clock() - written >= self.ttl\n\n    def purge(self):\n        for key in [k for k, (_, written) in self.entries.items() if self.expired(written)]:\n            del self.entries[key]\n",
+  "prices.py": "from cache import TTLCache\n\n\nclass Prices:\n    \"\"\"Looks prices up through a cache, because `load` is slow.\"\"\"\n\n    def __init__(self, load, ttl, clock):\n        self.load = load\n        self.cache = TTLCache(ttl, clock)\n\n    def price(self, sku):\n        missing = object()\n        found = self.cache.get(sku, missing)\n        if found is missing:\n            found = self.load(sku)\n            self.cache.set(sku, found)\n        return found\n"
+ },
+ "tests": {
+  "visible": "from cache import TTLCache\n\nclass Clock:\n    now = 0\n    def __call__(self):\n        return self.now\n\ndef test_expires():\n    \"\"\"A value is gone after its time is up\"\"\"\n    clock = Clock()\n    cache = TTLCache(10, clock)\n    cache.set(\"a\", 1)\n    clock.now = 11\n    eq(cache.get(\"a\"), None)\n\ndef test_busy_key_expires():\n    \"\"\"Reading a value often doesn't keep it alive\"\"\"\n    clock = Clock()\n    cache = TTLCache(10, clock)\n    cache.set(\"a\", 1)\n    for clock.now in (4, 8, 12):\n        found = cache.get(\"a\")\n    eq(found, None)\n",
+  "hidden": "from cache import TTLCache\nfrom prices import Prices\n\nclass Clock:\n    now = 0\n    def __call__(self):\n        return self.now\n\ndef test_exact_limit():\n    \"\"\"At exactly ttl seconds the value is gone\"\"\"\n    clock = Clock()\n    cache = TTLCache(10, clock)\n    cache.set(\"a\", 1)\n    clock.now = 10\n    eq(cache.get(\"a\"), None)\n\ndef test_memory():\n    \"\"\"Old entries nobody asks for are cleaned up\"\"\"\n    clock = Clock()\n    cache = TTLCache(10, clock)\n    for i in range(100):\n        clock.now = i\n        cache.set(i, i)\n    eq(len(cache.entries), 10)\n\ndef test_free_products():\n    \"\"\"A price of 0 is cached like any other\"\"\"\n    calls = []\n    prices = Prices(lambda sku: calls.append(sku) or 0, 10, Clock())\n    eq([prices.price(\"gift\"), prices.price(\"gift\")], [0, 0])\n    eq(calls, [\"gift\"])\n"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "slug": "api-rate-limiter",
+ "title": "The rate limiter blocks good customers",
+ "kind": "Debugging",
+ "difficulty": "Medium",
+ "minutes": 25,
+ "style": "Big tech",
+ "tags": [
+  "Rate limiting",
+  "Queues"
+ ],
+ "brief": "Each customer may make `limit` requests in any `window` seconds. Two tickets came in:\n\n- \"I spread my requests out, well under the limit, and I still get blocked.\"\n- \"I hit the limit once, my script kept retrying, and it never recovered.\"\n\nA request that is refused must not count against the customer. A request made exactly `window` seconds ago no longer counts.\n",
+ "files": {
+  "limiter.py": "from collections import defaultdict, deque\n\n\nclass RateLimiter:\n    def __init__(self, limit, window):\n        self.limit = limit\n        self.window = window\n        self.requests = defaultdict(deque)\n\n    def allow(self, customer, now):\n        recent = self.requests[customer]\n        while recent and recent[-1] <= now - self.window:\n            recent.popleft()\n        recent.append(now)\n        return len(recent) <= self.limit\n\n    def wait_time(self, customer, now):\n        \"\"\"Seconds until the next request would be allowed.\"\"\"\n        recent = [t for t in self.requests[customer] if t > now - self.window]\n        if len(recent) < self.limit:\n            return 0\n        return recent[-self.limit] + self.window - now\n"
+ },
+ "tests": {
+  "visible": "from limiter import RateLimiter\n\ndef test_limit():\n    \"\"\"The third request in a window of two is refused\"\"\"\n    limiter = RateLimiter(2, 60)\n    eq([limiter.allow(\"a\", t) for t in (0, 1, 2)], [True, True, False])\n\ndef test_recovers():\n    \"\"\"Two requests in any 60 seconds are always fine\"\"\"\n    limiter = RateLimiter(2, 60)\n    eq([limiter.allow(\"a\", t) for t in (0, 50, 61, 111)], [True, True, True, True])\n",
+  "hidden": "from limiter import RateLimiter\n\ndef test_refused_requests_are_free():\n    \"\"\"Retrying while blocked doesn't make the wait longer\"\"\"\n    limiter = RateLimiter(1, 10)\n    eq([limiter.allow(\"a\", t) for t in range(0, 12)], [t in (0, 10) for t in range(0, 12)])\n\ndef test_customers_are_separate():\n    \"\"\"One customer can't block another\"\"\"\n    limiter = RateLimiter(1, 10)\n    eq([limiter.allow(\"a\", 0), limiter.allow(\"b\", 0)], [True, True])\n\ndef test_wait_time():\n    \"\"\"The wait time says when to come back\"\"\"\n    limiter = RateLimiter(2, 10)\n    limiter.allow(\"a\", 0)\n    limiter.allow(\"a\", 4)\n    eq(limiter.wait_time(\"a\", 5), 5)\n    eq(limiter.allow(\"a\", 9), False)\n    eq(limiter.allow(\"a\", 10), True)\n    eq(limiter.wait_time(\"new\", 0), 0)\n"
+ }
+}

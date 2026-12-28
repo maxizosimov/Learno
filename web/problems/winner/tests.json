@@ -1,0 +1,1 @@
+[{"input": {"votes": ["ana", "bo", "ana"]}, "expected": "ana"}, {"input": {"votes": ["cy"]}, "expected": "cy"}, {"input": {"votes": ["a", "b", "b", "b", "a"]}, "expected": "b", "hidden": true}, {"input": {"votes": ["x", "y", "y"]}, "expected": "y", "hidden": true}, {"input": {"votes": ["p", "q", "r", "r"]}, "expected": "r", "hidden": true}]

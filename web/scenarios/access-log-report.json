@@ -1,0 +1,21 @@
+{
+ "slug": "access-log-report",
+ "title": "The error report misses errors",
+ "kind": "Debugging",
+ "difficulty": "Easy",
+ "minutes": 15,
+ "style": "Big tech",
+ "tags": [
+  "Parsing",
+  "Strings"
+ ],
+ "brief": "`report.py` summarises web server logs. A log line looks like this:\n\n```\n10.0.0.7 GET /search?q=red+shoes 200 35ms\n```\n\nThe on-call engineer says the report shows zero errors during an outage, and that the slowest request is never the\none they'd expect. Find out why.\n",
+ "files": {
+  "parser.py": "def parse_line(line):\n    \"\"\"One log line as a dict, or None if the line isn't complete.\"\"\"\n    parts = line.split()\n    if len(parts) != 5:\n        return None\n    ip, method, path, status, duration = parts\n    return {\n        \"ip\": ip,\n        \"method\": method,\n        \"path\": path,\n        \"status\": int(status),\n        \"ms\": duration.removesuffix(\"ms\"),\n    }\n",
+  "report.py": "from parser import parse_line\n\n\ndef read(text):\n    entries = [parse_line(line) for line in text.splitlines()]\n    return [entry for entry in entries if entry]\n\n\ndef summary(text):\n    entries = read(text)\n    errors = [e for e in entries if e[\"status\"] == 500]\n    slowest = max(entries, key=lambda e: e[\"ms\"], default=None)\n    return {\n        \"requests\": len(entries),\n        \"errors\": len(errors),\n        \"slowest\": slowest and slowest[\"path\"],\n    }\n"
+ },
+ "tests": {
+  "visible": "from report import summary\n\nLOG = \"\"\"10.0.0.7 GET /search 200 35ms\n10.0.0.8 GET /home 500 7ms\n10.0.0.9 POST /pay 503 120ms\"\"\"\n\ndef test_errors():\n    \"\"\"Status 500 and above count as errors\"\"\"\n    eq(summary(LOG)[\"errors\"], 2)\n\ndef test_requests():\n    \"\"\"Every complete line is a request\"\"\"\n    eq(summary(LOG)[\"requests\"], 3)\n",
+  "hidden": "from report import summary\n\ndef test_slowest():\n    \"\"\"120 ms is slower than 35 ms and 7 ms\"\"\"\n    eq(summary(\"a GET /x 200 35ms\\nb GET /y 200 7ms\\nc GET /z 200 120ms\")[\"slowest\"], \"/z\")\n\ndef test_client_errors():\n    \"\"\"A 404 isn't a server error\"\"\"\n    eq(summary(\"a GET /x 404 35ms\")[\"errors\"], 0)\n\ndef test_broken_lines():\n    \"\"\"Half-written lines are ignored\"\"\"\n    eq(summary(\"a GET /x 200 5ms\\na GET /x\"), {\"requests\": 1, \"errors\": 0, \"slowest\": \"/x\"})\n\ndef test_empty():\n    \"\"\"An empty log has no slowest request\"\"\"\n    eq(summary(\"\"), {\"requests\": 0, \"errors\": 0, \"slowest\": None})\n"
+ }
+}

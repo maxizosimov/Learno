@@ -1,0 +1,1 @@
+[{"input": {"word": "cat"}, "expected": "tac"}, {"input": {"word": "abcd"}, "expected": "dcba"}, {"input": {"word": ""}, "expected": "", "hidden": true}, {"input": {"word": "x"}, "expected": "x", "hidden": true}, {"input": {"word": "noon"}, "expected": "noon", "hidden": true}, {"input": {"word": "hello world"}, "expected": "dlrow olleh", "hidden": true}]

@@ -15,8 +15,10 @@ Problem kinds (meta.json "kind"):
 import builtins
 import contextlib
 import copy
+import importlib
 import io
 import json
+import math
 import sys
 import time
 import traceback
@@ -229,9 +231,20 @@ def _key(value):
     return json.dumps(value, sort_keys=True)
 
 
+def close(got, expected):
+    """Equal, allowing for rounding in decimal numbers."""
+    if isinstance(got, list) and isinstance(expected, list):
+        return len(got) == len(expected) and all(map(close, got, expected))
+    if any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in (got, expected)):
+        return got == expected
+    return math.isclose(got, expected, rel_tol=1e-5, abs_tol=1e-5)
+
+
 def matches(got, expected, meta, case_input):
     mode = meta.get("compare", "exact")
     try:
+        if mode == "approx":
+            return close(got, expected)
         if mode == "unordered":
             return sorted(got, key=_key) == sorted(expected, key=_key)
         if mode == "unordered_nested":
@@ -275,9 +288,24 @@ def verdict(status, message=None, cases=None, passed=0, total=0, runtime_ms=None
     }
 
 
+def provide_names():
+    """Names LeetCode makes available without imports. Python's own built-ins always win."""
+    names = {}
+    for module_name in ("math", "operator", "string", "itertools", "functools", "collections", "heapq", "bisect", "random"):
+        module = importlib.import_module(module_name)
+        names[module_name] = module
+        if module_name != "random":
+            public = getattr(module, "__all__", None) or [n for n in dir(module) if not n.startswith("_")]
+            names.update((n, getattr(module, n)) for n in public)
+    for name, value in names.items():
+        if not hasattr(builtins, name):
+            setattr(builtins, name, value)
+
+
 def load_target(code, meta):
     """The method to call, or for design and roundtrip problems the class."""
-    # Mimic LeetCode: ListNode, TreeNode and typing names (List, Optional, ...) exist without imports.
+    provide_names()
+    # As on LeetCode, ListNode, TreeNode and typing names (List, Optional, ...) exist without imports.
     for name, cls in GIVEN.items():
         setattr(builtins, name, cls)
     for typing_name in typing.__all__:
@@ -289,6 +317,10 @@ def load_target(code, meta):
     sys.modules["solution"] = module  # dataclasses and friends look the module up by name
     with contextlib.redirect_stdout(io.StringIO()):
         exec(compile(code, FILENAME, "exec", dont_inherit=True), module.__dict__)
+        if name := meta.get("function"):
+            if not callable(getattr(module, name, None)):
+                raise NameError(f"your code must define a function named {name}")
+            return getattr(module, name)
         if not hasattr(module, class_name):
             raise NameError(f"your code must define a class named {class_name}")
         cls = getattr(module, class_name)

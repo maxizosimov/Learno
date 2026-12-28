@@ -1,0 +1,1 @@
+[{"input": {"year": 2024}, "expected": true}, {"input": {"year": 2023}, "expected": false}, {"input": {"year": 1900}, "expected": false}, {"input": {"year": 2000}, "expected": true, "hidden": true}, {"input": {"year": 2100}, "expected": false, "hidden": true}, {"input": {"year": 1996}, "expected": true, "hidden": true}, {"input": {"year": 2400}, "expected": true, "hidden": true}]

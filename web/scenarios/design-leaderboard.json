@@ -1,0 +1,27 @@
+{
+ "slug": "design-leaderboard",
+ "title": "A game leaderboard",
+ "kind": "System design",
+ "difficulty": "Easy",
+ "minutes": 35,
+ "style": "Startup",
+ "tags": [
+  "Sorted data",
+  "Caching"
+ ],
+ "brief": "Design the leaderboard for a mobile game.\n\n- 5 million players a day, and 2,000 score updates a second at peak.\n- Show the top 100, and each player's own rank with the five players above and below.\n- A new score shows up within a second.\n- There's a new leaderboard every week, and old ones can still be viewed.\n",
+ "files": {
+  "answer.md": "# A game leaderboard\n\n## Questions I'd ask first\n\n## Numbers (users, requests per second, storage)\n\n## API\n\n## Data\n\n## The main parts and how a request flows through them\n\n## What breaks first as it grows, and what I'd do\n\n## What I decided against, and why\n"
+ },
+ "checklist": [
+  "Asked whether a player's best, latest or total score counts",
+  "Saw that counting everyone with a higher score is too slow for every request",
+  "Chose a structure that keeps scores sorted, such as a sorted set in memory",
+  "Checked that it fits: 5 million entries are a few hundred megabytes, so one machine can hold it",
+  "Kept the scores in a lasting store too, so the leaderboard can be rebuilt",
+  "Said how ties are ordered",
+  "Gave every week its own leaderboard, and moved finished ones to cheaper storage",
+  "Cached the top 100, which everyone looks at",
+  "Didn't trust scores sent by the phone: checked them on the server"
+ ]
+}

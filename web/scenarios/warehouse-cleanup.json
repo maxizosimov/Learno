@@ -1,0 +1,20 @@
+{
+ "slug": "warehouse-cleanup",
+ "title": "Sold-out items won't go away",
+ "kind": "Debugging",
+ "difficulty": "Medium",
+ "minutes": 20,
+ "style": "Big tech",
+ "tags": [
+  "Python traps",
+  "Aliasing"
+ ],
+ "brief": "A nightly job removes sold-out products from each warehouse. The next morning some are still there, and now and then\nan undo restores the wrong stock.\n\n`snapshot()` must return a copy that later changes can't touch. Each shelf is a list of `[sku, count]`.\n",
+ "files": {
+  "warehouse.py": "import copy\n\n\nclass Warehouse:\n    def __init__(self, shelves):\n        self.shelves = shelves  # shelf name -> list of [sku, count]\n\n    def snapshot(self):\n        return {name: list(items) for name, items in self.shelves.items()}\n\n    def restore(self, snapshot):\n        self.shelves = copy.deepcopy(snapshot)\n\n    def sell(self, sku, count):\n        \"\"\"Take `count` items, from several shelves if needed. False if there aren't enough.\"\"\"\n        if self.stock(sku) < count:\n            return False\n        for items in self.shelves.values():\n            for item in items:\n                if item[0] == sku:\n                    taken = min(count, item[1])\n                    item[1] -= taken\n                    count -= taken\n        return True\n\n    def stock(self, sku):\n        return sum(n for items in self.shelves.values() for name, n in items if name == sku)\n\n    def remove_sold_out(self):\n        for name, items in self.shelves.items():\n            for item in items:\n                if item[1] <= 0:\n                    items.remove(item)\n"
+ },
+ "tests": {
+  "visible": "from warehouse import Warehouse\n\ndef test_cleanup():\n    \"\"\"Every sold-out item is removed\"\"\"\n    w = Warehouse({\"A\": [[\"pen\", 0], [\"cup\", 0], [\"hat\", 2]]})\n    w.remove_sold_out()\n    eq(w.shelves, {\"A\": [[\"hat\", 2]]})\n\ndef test_sell():\n    \"\"\"Selling can use more than one shelf\"\"\"\n    w = Warehouse({\"A\": [[\"pen\", 2]], \"B\": [[\"pen\", 5]]})\n    eq(w.sell(\"pen\", 4), True)\n    eq(w.shelves, {\"A\": [[\"pen\", 0]], \"B\": [[\"pen\", 3]]})\n",
+  "hidden": "from warehouse import Warehouse\n\ndef test_undo():\n    \"\"\"Restoring a snapshot brings back the old stock\"\"\"\n    w = Warehouse({\"A\": [[\"pen\", 5]]})\n    before = w.snapshot()\n    w.sell(\"pen\", 3)\n    w.restore(before)\n    eq(w.stock(\"pen\"), 5)\n\ndef test_undo_twice():\n    \"\"\"A snapshot can be restored more than once\"\"\"\n    w = Warehouse({\"A\": [[\"pen\", 5]]})\n    before = w.snapshot()\n    for _ in range(2):\n        w.restore(before)\n        w.sell(\"pen\", 3)\n    w.restore(before)\n    eq(w.stock(\"pen\"), 5)\n\ndef test_not_enough():\n    \"\"\"A sale that can't be filled changes nothing\"\"\"\n    w = Warehouse({\"A\": [[\"pen\", 2]], \"B\": [[\"pen\", 1]]})\n    eq(w.sell(\"pen\", 4), False)\n    eq(w.stock(\"pen\"), 3)\n"
+ }
+}

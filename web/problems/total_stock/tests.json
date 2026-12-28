@@ -1,0 +1,1 @@
+[{"input": {"counts": {"tea": 3, "cake": 5}}, "expected": 8}, {"input": {"counts": {"tea": 1}}, "expected": 1}, {"input": {"counts": {}}, "expected": 0, "hidden": true}, {"input": {"counts": {"a": 0, "b": 0}}, "expected": 0, "hidden": true}, {"input": {"counts": {"a": 1, "b": 2, "c": 3}}, "expected": 6, "hidden": true}]

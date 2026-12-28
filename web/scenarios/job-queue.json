@@ -1,0 +1,21 @@
+{
+ "slug": "job-queue",
+ "title": "Priorities, delays and retries for a job queue",
+ "kind": "Extending code",
+ "difficulty": "Hard",
+ "minutes": 60,
+ "style": "Startup",
+ "tags": [
+  "Queues",
+  "Heaps",
+  "Reliability"
+ ],
+ "brief": "The job queue is first in, first out. Extend it:\n\n1. `add(job, priority=0, delay=0)`: higher priority runs first, then the order the jobs were added in. A delayed job can't be\n   taken until `delay` seconds have passed.\n2. `take()` returns a job that's ready, or `None`. The worker then has `timeout` seconds to call `finish(job)`. If it doesn't,\n   the job becomes ready again, because the worker probably crashed.\n3. `fail(job)` puts the job back, ready after 1, then 2, then 4… seconds.\n4. After `max_tries` takes without a `finish`, the job goes to `queue.dead` instead of back in the queue.\n\nA returned job keeps its priority and its original place in the order. Times come from `clock()`. Job names are unique.\n`finish` and `fail` return `False` if the job isn't being worked on.\n",
+ "files": {
+  "job_queue.py": "from collections import deque\n\n\nclass JobQueue:\n    def __init__(self, clock, timeout=30, max_tries=3):\n        self.clock = clock\n        self.timeout = timeout\n        self.max_tries = max_tries\n        self.jobs = deque()\n        self.dead = []\n\n    def add(self, job):\n        self.jobs.append(job)\n\n    def take(self):\n        return self.jobs.popleft() if self.jobs else None\n\n    def finish(self, job):\n        raise NotImplementedError\n\n    def fail(self, job):\n        raise NotImplementedError\n"
+ },
+ "tests": {
+  "visible": "from job_queue import JobQueue\n\ndef test_first_in_first_out():\n    \"\"\"Jobs still run in the order they were added\"\"\"\n    queue = JobQueue(lambda: 0)\n    queue.add(\"a\"); queue.add(\"b\")\n    eq([queue.take(), queue.take(), queue.take()], [\"a\", \"b\", None])\n\ndef test_priority():\n    \"\"\"A higher priority goes first\"\"\"\n    queue = JobQueue(lambda: 0)\n    queue.add(\"low\"); queue.add(\"high\", priority=5); queue.add(\"high2\", priority=5)\n    eq([queue.take(), queue.take(), queue.take()], [\"high\", \"high2\", \"low\"])\n",
+  "hidden": "from job_queue import JobQueue\n\nclass Clock:\n    now = 0\n    def __call__(self):\n        return self.now\n\ndef test_delay():\n    \"\"\"A delayed job waits, even with a high priority\"\"\"\n    clock = Clock()\n    queue = JobQueue(clock)\n    queue.add(\"later\", priority=9, delay=10); queue.add(\"now\")\n    eq([queue.take(), queue.take()], [\"now\", None])\n    clock.now = 10\n    eq(queue.take(), \"later\")\n\ndef test_crashed_worker():\n    \"\"\"A job that isn't finished in time is taken again\"\"\"\n    clock = Clock()\n    queue = JobQueue(clock, timeout=30)\n    queue.add(\"a\"); queue.add(\"b\")\n    eq(queue.take(), \"a\")\n    clock.now = 30\n    eq([queue.take(), queue.take()], [\"a\", \"b\"])\n\ndef test_finish():\n    \"\"\"A finished job doesn't come back\"\"\"\n    clock = Clock()\n    queue = JobQueue(clock)\n    queue.add(\"a\"); queue.take()\n    eq([queue.finish(\"a\"), queue.finish(\"a\"), queue.fail(\"a\")], [True, False, False])\n    clock.now = 1000\n    eq(queue.take(), None)\n\ndef test_waits_double():\n    \"\"\"Failed jobs wait 1, 2, then 4 seconds\"\"\"\n    clock = Clock()\n    queue = JobQueue(clock, max_tries=4)\n    queue.add(\"a\")\n    for wait in (1, 2, 4):\n        eq(queue.take(), \"a\")\n        eq(queue.fail(\"a\"), True)\n        clock.now += wait - 0.5\n        eq(queue.take(), None)\n        clock.now += 0.5\n\ndef test_dead():\n    \"\"\"After max_tries a job is set aside, whether it failed or timed out\"\"\"\n    clock = Clock()\n    queue = JobQueue(clock, timeout=5, max_tries=2)\n    queue.add(\"a\")\n    queue.take(); queue.fail(\"a\")\n    clock.now = 1\n    eq(queue.take(), \"a\")\n    clock.now = 6\n    eq([queue.take(), queue.dead], [None, [\"a\"]])\n\ndef test_place_in_line():\n    \"\"\"A returned job keeps its place\"\"\"\n    clock = Clock()\n    queue = JobQueue(clock)\n    queue.add(\"a\"); queue.add(\"b\")\n    queue.take(); queue.fail(\"a\")\n    clock.now = 1\n    eq([queue.take(), queue.take()], [\"a\", \"b\"])\n"
+ }
+}

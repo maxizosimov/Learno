@@ -1,0 +1,2 @@
+def weighted(nums):
+    pass

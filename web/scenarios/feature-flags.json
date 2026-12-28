@@ -1,0 +1,21 @@
+{
+ "slug": "feature-flags",
+ "title": "Roll a feature out to 10% of users",
+ "kind": "Extending code",
+ "difficulty": "Medium",
+ "minutes": 35,
+ "style": "Startup",
+ "tags": [
+  "Hashing",
+  "Rules"
+ ],
+ "brief": "Flags are on or off for everyone. Extend `Flags.define(name, on=False, percent=None, allow=(), deny=())` so that `is_on(name, user)`\nfollows these rules, first match wins:\n\n1. Users in `deny` never get the feature, and users in `allow` always do. `deny` beats `allow`.\n2. With `percent`, that share of users gets it. The same user always gets the same answer, even after a restart.\n3. Raising the percentage only adds users. Nobody who has the feature loses it.\n4. Different flags pick different users, so the same people don't get every experiment.\n5. Otherwise `on` decides. An unknown flag is off.\n\nUse the given `bucket` helper as your source of \"randomness\". Python's own `hash()` changes on every start.\n",
+ "files": {
+  "bucket.py": "import hashlib\n\n\ndef bucket(text):\n    \"\"\"A number from 0 to 99 that is always the same for the same text.\"\"\"\n    return int(hashlib.sha256(text.encode()).hexdigest(), 16) % 100\n",
+  "flags.py": "class Flags:\n    def __init__(self):\n        self.flags = {}\n\n    def define(self, name, on=False):\n        self.flags[name] = on\n\n    def is_on(self, name, user):\n        return self.flags.get(name, False)\n"
+ },
+ "tests": {
+  "visible": "from flags import Flags\n\nUSERS = [f\"user{i}\" for i in range(2000)]\n\ndef test_on_off():\n    \"\"\"Flags can still be on or off for everyone\"\"\"\n    flags = Flags()\n    flags.define(\"a\", on=True)\n    flags.define(\"b\")\n    eq([flags.is_on(n, \"ana\") for n in (\"a\", \"b\", \"unknown\")], [True, False, False])\n\ndef test_share():\n    \"\"\"10% means about 10% of users\"\"\"\n    flags = Flags()\n    flags.define(\"new\", percent=10)\n    share = sum(flags.is_on(\"new\", u) for u in USERS) / len(USERS)\n    assert 0.07 < share < 0.13, f\"{share:.0%} of users got it\"\n",
+  "hidden": "from flags import Flags\n\nUSERS = [f\"user{i}\" for i in range(2000)]\n\ndef chosen(name, percent):\n    flags = Flags()\n    flags.define(name, percent=percent)\n    return {u for u in USERS if flags.is_on(name, u)}\n\ndef test_only_adds():\n    \"\"\"Raising the percentage keeps everyone who had it\"\"\"\n    assert chosen(\"a\", 10) < chosen(\"a\", 30) < chosen(\"a\", 80)\n\ndef test_limits():\n    \"\"\"0% is nobody and 100% is everybody\"\"\"\n    eq([len(chosen(\"a\", 0)), len(chosen(\"a\", 100))], [0, len(USERS)])\n\ndef test_independent():\n    \"\"\"Two flags pick different users\"\"\"\n    both = chosen(\"a\", 50) & chosen(\"b\", 50)\n    assert 350 < len(both) < 650, f\"{len(both)} of 2000 users are in both halves\"\n\ndef test_lists():\n    \"\"\"deny beats allow, and both beat the percentage\"\"\"\n    flags = Flags()\n    flags.define(\"a\", percent=0, allow=[\"ana\", \"bo\"], deny=[\"bo\"])\n    eq([flags.is_on(\"a\", u) for u in (\"ana\", \"bo\", \"cy\")], [True, False, False])\n    flags.define(\"b\", on=True, deny=[\"bo\"])\n    eq([flags.is_on(\"b\", u) for u in (\"ana\", \"bo\")], [True, False])\n\ndef test_bad_percent():\n    \"\"\"The percentage must be from 0 to 100\"\"\"\n    raises(ValueError, Flags().define, \"a\", percent=101)\n    raises(ValueError, Flags().define, \"a\", percent=-1)\n"
+ }
+}

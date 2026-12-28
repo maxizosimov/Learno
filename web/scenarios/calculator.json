@@ -1,0 +1,20 @@
+{
+ "slug": "calculator",
+ "title": "Calculator with variables",
+ "kind": "Building",
+ "difficulty": "Medium",
+ "minutes": 45,
+ "style": "Big tech",
+ "tags": [
+  "Parsing",
+  "Recursion"
+ ],
+ "brief": "Build `Calculator`. `run(line)` works out one line and returns the result:\n\n- Whole and decimal numbers, `+ - * /`, brackets, and a minus in front, as in `-(2 + 3) * 4`.\n- `*` and `/` go before `+` and `-`. Equal ones go left to right.\n- `name = expression` stores a variable, and returns its value. Names are letters only.\n- `CalcError` for anything that can't be read, unknown names, and division by zero. After an error, variables are unchanged.\n\nDon't use `eval`, `exec` or `ast`: the input comes from strangers. The tests check.\n",
+ "files": {
+  "calculator.py": "class CalcError(Exception):\n    pass\n\n\nclass Calculator:\n    def run(self, line):\n        raise NotImplementedError\n"
+ },
+ "tests": {
+  "visible": "from calculator import CalcError, Calculator\n\ndef test_order():\n    \"\"\"* goes before +, and brackets go first\"\"\"\n    eq([Calculator().run(s) for s in (\"2 + 3 * 4\", \"(2 + 3) * 4\")], [14, 20])\n\ndef test_variables():\n    \"\"\"Variables are remembered\"\"\"\n    calc = Calculator()\n    eq([calc.run(\"x = 5\"), calc.run(\"x * 2\")], [5, 10])\n",
+  "hidden": "import calculator\nfrom calculator import CalcError, Calculator\n\ndef test_left_to_right():\n    \"\"\"Equal operators go left to right\"\"\"\n    eq([Calculator().run(s) for s in (\"10 - 4 - 3\", \"100 / 10 / 2\", \"8 - 2 + 1\")], [3, 5, 7])\n\ndef test_minus():\n    \"\"\"A minus can go in front\"\"\"\n    eq([Calculator().run(s) for s in (\"-(2 + 3) * 4\", \"2 * -3\", \"--2\", \"1 - -1\")], [-20, -6, 2, 2])\n\ndef test_decimals():\n    \"\"\"Decimal numbers work\"\"\"\n    eq(Calculator().run(\"1.5 * 2 + .5\".replace(\" .5\", \" 0.5\")), 3.5)\n\ndef test_errors():\n    \"\"\"Lines that make no sense are refused\"\"\"\n    for line in (\"\", \"2 +\", \"(2\", \"2)\", \"2 3\", \"a\", \"2 $ 3\", \"1 / 0\", \"= 3\", \"x = \", \"2 = 3\", \"*2\", \"1..2\"):\n        raises(CalcError, Calculator().run, line)\n\ndef test_error_changes_nothing():\n    \"\"\"A failed line doesn't change a variable\"\"\"\n    calc = Calculator()\n    calc.run(\"x = 1\")\n    raises(CalcError, calc.run, \"x = 5 / 0\")\n    raises(CalcError, calc.run, \"x = 5 5\")\n    eq(calc.run(\"x\"), 1)\n\ndef test_no_eval():\n    \"\"\"eval, exec and ast aren't used\"\"\"\n    source = open(calculator.__file__, encoding=\"utf-8\").read()\n    for word in (\"eval(\", \"exec(\", \"import ast\", \"from ast\"):\n        assert word not in source, f\"found {word}\"\n"
+ }
+}

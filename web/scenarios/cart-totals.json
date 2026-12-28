@@ -1,0 +1,21 @@
+{
+ "slug": "cart-totals",
+ "title": "Checkout totals are wrong",
+ "kind": "Debugging",
+ "difficulty": "Easy",
+ "minutes": 15,
+ "style": "Startup",
+ "tags": [
+  "Money",
+  "Boundaries"
+ ],
+ "brief": "Support has two complaints about the checkout:\n\n- \"I bought three mugs and was charged for one.\"\n- \"The site says free shipping from $50. My order was exactly $50 and I paid shipping.\"\n\nAll prices are in cents. Find and fix the problems.\n",
+ "files": {
+  "pricing.py": "FREE_SHIPPING_FROM = 5000\nSHIPPING = 599\n\n\ndef line_total(item):\n    return item[\"price\"]\n\n\ndef shipping(subtotal):\n    \"\"\"Shipping is free from FREE_SHIPPING_FROM, and for an empty cart.\"\"\"\n    if subtotal == 0 or subtotal > FREE_SHIPPING_FROM:\n        return 0\n    return SHIPPING\n",
+  "cart.py": "from pricing import line_total, shipping\n\n\nclass Cart:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, sku, price, quantity=1):\n        if sku in self.items:\n            self.items[sku][\"quantity\"] += quantity\n        else:\n            self.items[sku] = {\"price\": price, \"quantity\": quantity}\n\n    def subtotal(self):\n        return sum(line_total(item) for item in self.items.values())\n\n    def total(self):\n        subtotal = self.subtotal()\n        return subtotal + shipping(subtotal)\n"
+ },
+ "tests": {
+  "visible": "from cart import Cart\n\ndef test_quantity():\n    \"\"\"Three mugs cost three times as much\"\"\"\n    cart = Cart()\n    cart.add(\"mug\", 1200, 3)\n    eq(cart.subtotal(), 3600)\n\ndef test_shipping_added():\n    \"\"\"Small orders pay shipping\"\"\"\n    cart = Cart()\n    cart.add(\"pen\", 300)\n    eq(cart.total(), 899)\n",
+  "hidden": "from cart import Cart\n\ndef test_exactly_free():\n    \"\"\"An order of exactly $50 ships free\"\"\"\n    cart = Cart()\n    cart.add(\"lamp\", 5000)\n    eq(cart.total(), 5000)\n\ndef test_added_twice():\n    \"\"\"Adding the same product twice adds up\"\"\"\n    cart = Cart()\n    cart.add(\"mug\", 1200)\n    cart.add(\"mug\", 1200, 2)\n    eq(cart.subtotal(), 3600)\n\ndef test_empty():\n    \"\"\"An empty cart costs nothing\"\"\"\n    eq(Cart().total(), 0)\n"
+ }
+}

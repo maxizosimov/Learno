@@ -1,0 +1,29 @@
+{
+ "slug": "design-chat",
+ "title": "Group chat",
+ "kind": "System design",
+ "difficulty": "Medium",
+ "minutes": 45,
+ "style": "Big tech",
+ "tags": [
+  "Real time",
+  "Ordering"
+ ],
+ "brief": "Design a messaging app with one-to-one and group chats.\n\n- 50 million people a day, each sending 40 messages. Groups have up to 500 members.\n- Messages arrive within a second when both people are online.\n- Nobody loses messages by being offline, and everyone in a chat sees the same order.\n- People use a phone and a laptop at the same time.\n",
+ "files": {
+  "answer.md": "# Group chat\n\n## Questions I'd ask first\n\n## Numbers (users, requests per second, storage)\n\n## API\n\n## Data\n\n## The main parts and how a request flows through them\n\n## What breaks first as it grows, and what I'd do\n\n## What I decided against, and why\n"
+ },
+ "checklist": [
+  "Worked out the scale: about 25,000 messages a second on average, and several times that at peak",
+  "Used a lasting connection such as WebSockets for delivery, and said how many connections a server holds",
+  "Knew which server each person is connected to, and how a message gets to that server",
+  "Saved a message before telling the sender it was sent",
+  "Gave messages a number per chat, instead of trusting clocks for the order",
+  "Handled resends with an id made by the sender, so nothing shows up twice",
+  "Let each device say what it has seen, and fetch what it missed",
+  "Stored messages by chat and number, so a chat's latest messages are one quick read",
+  "Treated groups differently: said what a message to 500 members costs",
+  "Covered push notifications for people who are offline",
+  "Said what happens when a connection server goes down and everyone reconnects at once"
+ ]
+}

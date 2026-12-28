@@ -1,0 +1,20 @@
+{
+ "slug": "tic-tac-toe",
+ "title": "Tic-tac-toe",
+ "kind": "Building",
+ "difficulty": "Easy",
+ "minutes": 30,
+ "style": "Big tech",
+ "tags": [
+  "State",
+  "Grids"
+ ],
+ "brief": "Build the rules for tic-tac-toe on a board of any size.\n\n- `Game(size=3)` starts an empty board. `X` goes first.\n- `play(row, column)` puts the current player's mark there, counting from 0, and returns the game's state.\n- The state is `\"X\"` or `\"O\"` when somebody has filled a row, a column or a diagonal, `\"draw\"` when the board is full, and `\"playing\"` otherwise.\n- `play` raises `ValueError` for a taken or missing square, or when the game is over. A refused move doesn't use up the turn.\n- `str(game)` shows the board, for example `\"XO.\\n.X.\\n...\"`.\n",
+ "files": {
+  "game.py": "class Game:\n    def __init__(self, size=3):\n        raise NotImplementedError\n\n    def play(self, row, column):\n        raise NotImplementedError\n\n    def __str__(self):\n        raise NotImplementedError\n"
+ },
+ "tests": {
+  "visible": "from game import Game\n\ndef test_turns():\n    \"\"\"Players take turns\"\"\"\n    game = Game()\n    game.play(0, 0); game.play(0, 1); game.play(1, 1)\n    eq(str(game), \"XO.\\n.X.\\n...\")\n\ndef test_row():\n    \"\"\"A full row wins\"\"\"\n    game = Game()\n    states = [game.play(*move) for move in [(0, 0), (1, 0), (0, 1), (1, 1), (0, 2)]]\n    eq(states, [\"playing\"] * 4 + [\"X\"])\n",
+  "hidden": "from game import Game\n\ndef play(moves, size=3):\n    game = Game(size)\n    for move in moves:\n        state = game.play(*move)\n    return state\n\ndef test_column_and_diagonals():\n    \"\"\"Columns and both diagonals win\"\"\"\n    eq(play([(0, 0), (0, 1), (2, 2), (1, 1), (2, 0), (2, 1)]), \"O\")\n    eq(play([(0, 0), (0, 1), (1, 1), (0, 2), (2, 2)]), \"X\")\n    eq(play([(0, 2), (0, 1), (1, 1), (0, 0), (2, 0)]), \"X\")\n\ndef test_draw():\n    \"\"\"A full board without a winner is a draw\"\"\"\n    eq(play([(0, 0), (0, 1), (0, 2), (1, 1), (1, 0), (1, 2), (2, 1), (2, 0), (2, 2)]), \"draw\")\n\ndef test_win_on_last_square():\n    \"\"\"Winning with the last square is a win, not a draw\"\"\"\n    eq(play([(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (1, 2), (2, 1), (2, 0), (2, 2)]), \"X\")\n\ndef test_refused_moves():\n    \"\"\"Refused moves don't use up the turn\"\"\"\n    game = Game()\n    game.play(0, 0)\n    for move in [(0, 0), (3, 0), (-1, 0)]:\n        raises(ValueError, game.play, *move)\n    game.play(0, 1)\n    eq(str(game).splitlines()[0], \"XO.\")\n\ndef test_over():\n    \"\"\"Nobody can play after a win\"\"\"\n    game = Game(1)\n    eq(game.play(0, 0), \"X\")\n    raises(ValueError, game.play, 0, 0)\n\ndef test_big_board():\n    \"\"\"A 4 by 4 board needs four in a row\"\"\"\n    eq(play([(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2)], 4), \"playing\")\n    eq(play([(0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 2), (0, 3)], 4), \"X\")\n"
+ }
+}

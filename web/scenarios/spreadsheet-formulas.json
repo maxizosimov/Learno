@@ -1,0 +1,22 @@
+{
+ "slug": "spreadsheet-formulas",
+ "title": "Formulas for a spreadsheet",
+ "kind": "Extending code",
+ "difficulty": "Hard",
+ "minutes": 60,
+ "style": "Big tech",
+ "tags": [
+  "Graphs",
+  "Parsing",
+  "Caching"
+ ],
+ "brief": "`Sheet` stores numbers. Add formulas:\n\n- `set(\"C1\", \"=A1+B2-3\")`: cell names and whole numbers joined by `+` and `-`. A formula never starts with a sign.\n- `get` returns the current value. An empty cell counts as 0.\n- Changing a cell changes everything that depends on it.\n- A formula that would create a loop raises `ValueError` and changes nothing.\n- A cell can be used by thousands of others, and shared cells mustn't be worked out again and again: `get` must be quick\n  even in a long chain where every cell uses the one before it twice.\n",
+ "files": {
+  "formula.py": "def parse(formula):\n    \"\"\"[(sign, cell name or number)] for a formula such as \"=A1+B2-3\".\"\"\"\n    raise NotImplementedError\n",
+  "sheet.py": "class Sheet:\n    def __init__(self):\n        self.cells = {}\n\n    def set(self, name, content):\n        \"\"\"`content` is a whole number, or a formula that starts with \"=\".\"\"\"\n        self.cells[name] = content\n\n    def get(self, name):\n        return self.cells.get(name, 0)\n"
+ },
+ "tests": {
+  "visible": "from sheet import Sheet\n\ndef test_numbers():\n    \"\"\"Numbers still work, and empty cells are 0\"\"\"\n    sheet = Sheet()\n    sheet.set(\"A1\", 5)\n    eq([sheet.get(\"A1\"), sheet.get(\"Z9\")], [5, 0])\n\ndef test_formula():\n    \"\"\"A formula adds and subtracts cells and numbers\"\"\"\n    sheet = Sheet()\n    sheet.set(\"A1\", 5); sheet.set(\"B2\", 10); sheet.set(\"C1\", \"=A1+B2-3\")\n    eq(sheet.get(\"C1\"), 12)\n",
+  "hidden": "from sheet import Sheet\n\ndef test_updates():\n    \"\"\"A change reaches everything that depends on it\"\"\"\n    sheet = Sheet()\n    sheet.set(\"B1\", \"=A1+1\"); sheet.set(\"C1\", \"=B1+B1\")\n    eq(sheet.get(\"C1\"), 2)\n    sheet.set(\"A1\", 9)\n    eq(sheet.get(\"C1\"), 20)\n    sheet.set(\"B1\", 1)\n    eq(sheet.get(\"C1\"), 2)\n\ndef test_loops():\n    \"\"\"A loop is refused and nothing changes\"\"\"\n    sheet = Sheet()\n    sheet.set(\"A1\", 1); sheet.set(\"B1\", \"=A1\"); sheet.set(\"C1\", \"=B1\")\n    raises(ValueError, sheet.set, \"A1\", \"=C1+1\")\n    raises(ValueError, sheet.set, \"D1\", \"=D1\")\n    eq([sheet.get(\"A1\"), sheet.get(\"C1\"), sheet.get(\"D1\")], [1, 1, 0])\n\ndef test_shared_is_not_a_loop():\n    \"\"\"Using the same cell in two ways is fine\"\"\"\n    sheet = Sheet()\n    sheet.set(\"A1\", 2); sheet.set(\"B1\", \"=A1\"); sheet.set(\"C1\", \"=A1\"); sheet.set(\"D1\", \"=B1+C1-A1\")\n    eq(sheet.get(\"D1\"), 2)\n\ndef test_doubling_chain():\n    \"\"\"A chain that doubles 60 times is quick\"\"\"\n    sheet = Sheet()\n    sheet.set(\"A1\", 1)\n    for i in range(2, 62):\n        sheet.set(f\"A{i}\", f\"=A{i-1}+A{i-1}\")\n    eq(sheet.get(\"A61\"), 2**60)\n\ndef test_long_chain():\n    \"\"\"A chain of 3000 cells works\"\"\"\n    sheet = Sheet()\n    for i in range(3000, 1, -1):\n        sheet.set(f\"A{i}\", f\"=A{i-1}+1\")\n    sheet.set(\"A1\", 1)\n    eq(sheet.get(\"A3000\"), 3000)\n\ndef test_bad_formulas():\n    \"\"\"Formulas that can't be read are refused\"\"\"\n    sheet = Sheet()\n    for text in (\"=\", \"=A1+\", \"=A1 B1\", \"=-A1\", \"=a1\", \"=A1*2\"):\n        raises(ValueError, sheet.set, \"C1\", text)\n"
+ }
+}

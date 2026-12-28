@@ -1,0 +1,1 @@
+[{"input": {"name": "ada lovelace"}, "expected": "AL"}, {"input": {"name": "bo"}, "expected": "B"}, {"input": {"name": ""}, "expected": "", "hidden": true}, {"input": {"name": "john ronald reuel tolkien"}, "expected": "JRRT", "hidden": true}, {"input": {"name": "A b C"}, "expected": "ABC", "hidden": true}]

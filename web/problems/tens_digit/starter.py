@@ -1,0 +1,2 @@
+def tens(n):
+    pass

@@ -1,0 +1,20 @@
+{
+ "slug": "report-formats",
+ "title": "A second format for the sales report",
+ "kind": "Extending code",
+ "difficulty": "Easy",
+ "minutes": 25,
+ "style": "Big tech",
+ "tags": [
+  "Refactoring",
+  "Formatting"
+ ],
+ "brief": "`sales_report` returns plain text. Finance wants the same numbers as CSV. Add `sales_report(sales, format=\"text\")`:\n\n1. `format=\"text\"` gives exactly what it gives today.\n2. `format=\"csv\"` gives a header `region,orders,total`, then the same rows, with totals such as `1234.50`.\n3. In CSV, put a region in double quotes if it contains a comma or a quote, and double any quotes inside it.\n4. Any other format raises `ValueError`.\n\nTry not to repeat the code that adds up the numbers. Amounts are in cents.\n",
+ "files": {
+  "report.py": "def sales_report(sales):\n    \"\"\"`sales` is a list of (region, amount in cents).\"\"\"\n    totals = {}\n    for region, cents in sales:\n        orders, total = totals.get(region, (0, 0))\n        totals[region] = (orders + 1, total + cents)\n    lines = []\n    for region in sorted(totals):\n        orders, cents = totals[region]\n        lines.append(f\"{region}: {orders} orders, ${cents / 100:,.2f}\")\n    return \"\\n\".join(lines) or \"No sales\"\n"
+ },
+ "tests": {
+  "visible": "from report import sales_report\n\nSALES = [(\"West\", 100000), (\"East\", 2550), (\"West\", 23450)]\n\ndef test_text():\n    \"\"\"The text report hasn't changed\"\"\"\n    eq(sales_report(SALES), \"East: 1 orders, $25.50\\nWest: 2 orders, $1,234.50\")\n\ndef test_csv():\n    \"\"\"The CSV report has the same numbers\"\"\"\n    eq(sales_report(SALES, format=\"csv\"), \"region,orders,total\\nEast,1,25.50\\nWest,2,1234.50\")\n",
+  "hidden": "from report import sales_report\n\ndef test_quotes():\n    \"\"\"Commas and quotes in a region are escaped\"\"\"\n    eq(sales_report([(\"Bergen, NO\", 100), ('The \"Hub\"', 200)], format=\"csv\"),\n       'region,orders,total\\n\"Bergen, NO\",1,1.00\\n\"The \"\"Hub\"\"\",1,2.00')\n\ndef test_empty():\n    \"\"\"No sales\"\"\"\n    eq([sales_report([]), sales_report([], \"csv\")], [\"No sales\", \"region,orders,total\"])\n\ndef test_unknown():\n    \"\"\"Other formats are refused\"\"\"\n    raises(ValueError, sales_report, [], \"pdf\")\n"
+ }
+}

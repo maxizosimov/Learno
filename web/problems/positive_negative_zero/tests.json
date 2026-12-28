@@ -1,0 +1,1 @@
+[{"input": {"n": 5}, "expected": "positive"}, {"input": {"n": -2}, "expected": "negative"}, {"input": {"n": 0}, "expected": "zero"}, {"input": {"n": 1}, "expected": "positive", "hidden": true}, {"input": {"n": -100}, "expected": "negative", "hidden": true}]

@@ -1,6 +1,5 @@
-#!/usr/bin/env bash
-# Serves the app on macOS/Linux. Python is only used as a simple file server here.
+#!/usr/bin/env sh
+# One-click start for macOS and Linux. Needs Python 3.10+. Options are passed on, e.g. ./start.sh --port 8001 --open
 set -e
-cd "$(dirname "$0")/web"
-echo "Open http://localhost:8000"
-python3 -m http.server 8000 --bind 127.0.0.1
+cd "$(dirname "$0")"
+exec python3 server.py "$@"

@@ -121,11 +121,9 @@ def test_long_lists_are_freed_without_deep_recursion():
     assert head.next is None
 
 
-def test_every_problem_has_a_known_topic():
-    known = {
-        "Arrays & Hashing", "Two Pointers", "Sliding Window", "Stack", "Binary Search", "Linked List", "Trees",
-        "Tries", "Heap", "Backtracking", "Graphs", "1-D Dynamic Programming", "2-D Dynamic Programming",
-        "Greedy", "Intervals", "Math & Geometry", "Bit Manipulation",
-    }
-    for slug in PROBLEM_SLUGS:
-        assert load_problem(slug, PROBLEMS).meta.get("category") in known, slug
+def test_plain_function():
+    meta = {"function": "double"}
+    tests = [{"input": {"n": 2}, "expected": 4}]
+    assert run("def double(n):\n    return n * 2\n", meta, tests)["status"] == "Accepted"
+    missing = run("def other(n):\n    return n\n", meta, tests)
+    assert missing["status"] == "Compile Error" and "function named double" in missing["message"]

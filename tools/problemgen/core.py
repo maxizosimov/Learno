@@ -5,6 +5,7 @@ through the same harness the app uses, so the tests can't disagree with the runn
 The build also checks that the reference is Accepted and the starter code is not.
 """
 
+import ast
 import json
 import random
 import sys
@@ -15,7 +16,23 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "web"))
 import harness  # noqa: E402
 
+from effort import effort  # noqa: E402
+
 OUT = ROOT / "web" / "problems"
+# Topics made of small steps in a fixed order, with a lesson. The others are interview topics.
+BASICS = [
+    "Numbers & Variables",
+    "If Statements",
+    "For Loops",
+    "While Loops",
+    "Strings",
+    "Lists",
+    "Nested Loops",
+    "Dictionaries & Sets",
+    "Putting It Together",
+    "Classes",
+    "Recursion",
+]
 CATEGORIES = [
     "Arrays & Hashing",
     "Two Pointers",
@@ -35,6 +52,40 @@ CATEGORIES = [
     "Math & Geometry",
     "Bit Manipulation",
 ]
+LESSONS = {}
+# Problems written by hand in web/problems/. Their solutions are only used to put them in order.
+HANDMADE = {
+    "two_sum": """
+class Solution:
+    def twoSum(self, nums, target):
+        seen = {}
+        for i, n in enumerate(nums):
+            if target - n in seen:
+                return [seen[target - n], i]
+            seen[n] = i
+""",
+    "valid_parentheses": """
+class Solution:
+    def isValid(self, s):
+        pairs = {")": "(", "]": "[", "}": "{"}
+        stack = []
+        for c in s:
+            if c in pairs:
+                if not stack or stack.pop() != pairs[c]:
+                    return False
+            else:
+                stack.append(c)
+        return not stack
+""",
+    "reverse_linked_list": """
+class Solution:
+    def reverseList(self, head):
+        prev = None
+        while head:
+            head.next, prev, head = prev, head, head.next
+        return prev
+""",
+}
 REGISTRY = []
 
 LIST_NOTE = """Lists are shown as arrays, but your function works with `ListNode` objects:
@@ -102,7 +153,7 @@ def problem(
     followup=None,
     **meta,
 ):
-    assert category in CATEGORIES, category
+    assert category in CATEGORIES + BASICS, category
     REGISTRY.append(
         dict(
             slug=slug,
@@ -120,6 +171,42 @@ def problem(
             meta=meta,
         )
     )
+
+
+def lesson(topic, text):
+    assert topic in BASICS, topic
+    LESSONS[topic] = text.strip()
+
+
+def blank_out(solution, keep):
+    """The code to start from: every function and class without its body, except the class `keep` doesn't name."""
+    tree = ast.parse(solution)
+    lines = solution.splitlines()
+    out = []
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef) and node.name != keep:
+            out.append("\n".join(lines[node.lineno - 1 : node.end_lineno]))
+        elif isinstance(node, ast.ClassDef):
+            methods = [f"{lines[m.lineno - 1]}\n        pass" for m in node.body]
+            out.append(lines[node.lineno - 1] + "\n" + "\n\n".join(methods))
+        else:
+            out.append(f"{lines[node.lineno - 1]}\n    pass")
+    return "\n\n\n".join(out) + "\n"
+
+
+def basic(slug, title, topic, statement, solution, examples, hidden, **meta):
+    """A small step in one of the BASICS. Tests are argument tuples, or for a class what ops() makes."""
+    solution = solution.strip() + "\n"
+    main = ast.parse(solution).body[-1]
+    if isinstance(main, ast.ClassDef):
+        meta = {"kind": "design", "class": main.name, **meta}
+        cases = lambda tests: list(tests)
+    else:
+        meta = {"function": main.name, **meta}
+        names = [a.arg for a in main.args.args]
+        cases = lambda tests: [dict(zip(names, args, strict=True)) for args in tests]
+    problem(slug, title, "Basic", topic, [], "", statement, solution, cases(examples), cases(hidden), **meta)
+    REGISTRY[-1]["starter"] = blank_out(solution, main.name)
 
 
 def fmt(value):
@@ -140,7 +227,7 @@ def build_one(p):
     meta = {"title": p["title"], "difficulty": p["difficulty"], "category": p["category"], "tags": p["tags"]}
     meta.update(p["meta"])
     if meta.get("kind", "method") == "method":
-        assert "method" in meta, p["slug"]
+        assert "method" in meta or "function" in meta, p["slug"]
     target = harness.load_target(p["solution"], meta)
 
     tests = []
@@ -159,6 +246,8 @@ def build_one(p):
     assert ref["status"] == "Accepted", (p["slug"], ref["status"], ref["cases"][:1])
     start = harness.run_solution(p["starter"], meta, tests, include_hidden=False)
     assert start["status"] == "Wrong Answer", (p["slug"], start["status"], start.get("message"))
+    if p["category"] in BASICS:
+        assert len(tests) >= 5 and len({fmt(t["expected"]) for t in tests}) > 1, p["slug"]
 
     types_used = set(meta.get("arg_types", {}).values()) | {meta.get("return_type")}
     parts = [p["statement"]]
@@ -175,6 +264,11 @@ def build_one(p):
         parts.append("**Constraints**\n" + "\n".join(f"- {c}" for c in p["constraints"]))
     if p["followup"]:
         parts.append(f"**Follow-up:** {p['followup']}")
+
+    if p["category"] in BASICS:
+        # Open for the first few of a topic, then one click away.
+        first = [q["slug"] for q in REGISTRY if q["category"] == p["category"]].index(p["slug"]) < 3
+        parts.append(f"<details{' open' if first else ''}>\n<summary>Reminder: {p['category'].lower()}</summary>\n\n{LESSONS[p['category']]}\n\n</details>")
 
     folder = OUT / p["slug"]
     folder.mkdir(parents=True, exist_ok=True)
@@ -193,5 +287,14 @@ def build_all(only=None):
             continue
         n = build_one(p)
         print(f"{p['slug']}: {n} tests")
-    existing = sorted(d.name for d in OUT.iterdir() if d.is_dir())
-    (OUT / "index.json").write_text(json.dumps(existing) + "\n", encoding="utf-8")
+    # What the lists need, so the app doesn't have to open every folder. `order` sorts a topic from easy to hard.
+    position = {p["slug"]: i for i, p in enumerate(REGISTRY)}
+    solutions = {p["slug"]: p["solution"] for p in REGISTRY} | HANDMADE
+    index = []
+    for folder in OUT.iterdir():
+        if folder.is_dir():
+            meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+            order = position[folder.name] if meta["category"] in BASICS else effort(solutions[folder.name])
+            index.append({"slug": folder.name} | {k: meta[k] for k in ("title", "difficulty", "category", "tags")} | {"order": order})
+    index.sort(key=lambda e: e["slug"])
+    (OUT / "index.json").write_text("[\n" + ",\n".join(json.dumps(e, ensure_ascii=False) for e in index) + "\n]\n", encoding="utf-8")

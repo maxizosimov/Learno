@@ -1,0 +1,2 @@
+def tables(n):
+    pass

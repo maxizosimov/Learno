@@ -1,0 +1,1 @@
+[{"input": {"start": 2, "limit": 10}, "expected": 3}, {"input": {"start": 5, "limit": 5}, "expected": 1}, {"input": {"start": 10, "limit": 3}, "expected": 0, "hidden": true}, {"input": {"start": 1, "limit": 1000}, "expected": 10, "hidden": true}, {"input": {"start": 3, "limit": 6}, "expected": 2, "hidden": true}]

@@ -1,0 +1,20 @@
+{
+ "slug": "team-roster",
+ "title": "New teams start with someone else's members",
+ "kind": "Debugging",
+ "difficulty": "Easy",
+ "minutes": 15,
+ "style": "Big tech",
+ "tags": [
+  "Python traps",
+  "State"
+ ],
+ "brief": "An admin made a brand new team and it already had members in it. They also say that sorting the roster on the\nteam page changes the order everywhere else.\n\nFind both causes in `roster.py`.\n",
+ "files": {
+  "roster.py": "class Team:\n    def __init__(self, name, members=[]):\n        self.name = name\n        self.members = members\n\n    def join(self, person):\n        if person not in self.members:\n            self.members.append(person)\n\n    def leave(self, person):\n        if person in self.members:\n            self.members.remove(person)\n\n    def alphabetical(self):\n        \"\"\"Members in A to Z order. The joining order is kept in `members`.\"\"\"\n        self.members.sort(key=str.lower)\n        return self.members\n"
+ },
+ "tests": {
+  "visible": "from roster import Team\n\ndef test_new_team_is_empty():\n    \"\"\"A new team has nobody in it\"\"\"\n    Team(\"web\").join(\"Ana\")\n    eq(Team(\"data\").members, [])\n\ndef test_join_once():\n    \"\"\"Joining twice counts once\"\"\"\n    team = Team(\"web\")\n    team.join(\"Ana\")\n    team.join(\"Ana\")\n    eq(team.members, [\"Ana\"])\n",
+  "hidden": "from roster import Team\n\ndef test_sorting_keeps_order():\n    \"\"\"Asking for A to Z doesn't change the joining order\"\"\"\n    team = Team(\"web\", [\"Zoe\", \"ana\", \"Bo\"])\n    eq(team.alphabetical(), [\"ana\", \"Bo\", \"Zoe\"])\n    eq(team.members, [\"Zoe\", \"ana\", \"Bo\"])\n\ndef test_own_copy():\n    \"\"\"Changing a team doesn't change the list it was made from\"\"\"\n    people = [\"Ana\"]\n    Team(\"web\", people).join(\"Bo\")\n    eq(people, [\"Ana\"])\n\ndef test_leave():\n    \"\"\"Leaving a team you aren't in does nothing\"\"\"\n    team = Team(\"web\", [\"Ana\"])\n    team.leave(\"Bo\")\n    eq(team.members, [\"Ana\"])\n"
+ }
+}

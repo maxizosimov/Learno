@@ -1,0 +1,2 @@
+def streak(days):
+    pass

@@ -1,0 +1,2 @@
+def loud(word):
+    pass

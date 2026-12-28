@@ -107,13 +107,13 @@ def test_linked_list_cycle_is_reported():
 
 def test_index_lists_every_problem():
     index = json.loads((PROBLEMS / "index.json").read_text(encoding="utf-8"))
-    assert sorted(index) == PROBLEM_SLUGS
+    assert sorted(e["slug"] for e in index) == PROBLEM_SLUGS
 
 
 @pytest.mark.parametrize("slug", PROBLEM_SLUGS)
 def test_real_problems_load_and_starters_compile(slug):
     p = load_problem(slug, PROBLEMS)
-    assert p.meta["title"] and p.meta["difficulty"] in {"Easy", "Medium", "Hard"}
+    assert p.meta["title"] and p.meta["difficulty"] in {"Basic", "Easy", "Medium", "Hard"}
     assert p.description
     # Starter code returns None, so it should run (and fail) rather than crash.
     r = run(p.starter, p, include_hidden=False)

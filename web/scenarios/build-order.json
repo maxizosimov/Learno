@@ -1,0 +1,21 @@
+{
+ "slug": "build-order",
+ "title": "The build says there's a loop. There isn't.",
+ "kind": "Debugging",
+ "difficulty": "Hard",
+ "minutes": 35,
+ "style": "Big tech",
+ "tags": [
+  "Graphs",
+  "Recursion"
+ ],
+ "brief": "`build_order` lists tasks so that every task comes after the ones it needs. Since the shared `utils` package was\nadded, it reports a dependency loop that nobody can find. Someone also saw a task built twice.\n\nReal loops must still be reported, with the tasks in the loop in order, for example `[\"a\", \"b\", \"a\"]`.\n",
+ "files": {
+  "graph.py": "class DependencyLoop(Exception):\n    def __init__(self, path):\n        super().__init__(\" needs \".join(path))\n        self.path = path\n\n\ndef build_order(needs):\n    \"\"\"`needs` maps each task to the tasks it needs. Tasks are visited in A to Z order.\"\"\"\n    order, done, path = [], set(), []\n\n    def visit(task):\n        if task in path:\n            raise DependencyLoop(path + [task])\n        path.append(task)\n        for other in sorted(needs.get(task, [])):\n            visit(other)\n        done.add(task)\n        order.append(task)\n\n    for task in sorted(needs):\n        visit(task)\n    return order\n",
+  "builder.py": "from graph import build_order\n\n\ndef rebuild(needs, changed):\n    \"\"\"The tasks to rebuild, in order: the changed ones and everything that depends on them.\"\"\"\n    stale = set(changed)\n    order = build_order(needs)\n    for task in order:\n        if any(other in stale for other in needs.get(task, [])):\n            stale.add(task)\n    return [task for task in order if task in stale]\n"
+ },
+ "tests": {
+  "visible": "from graph import DependencyLoop, build_order\n\ndef test_order():\n    \"\"\"A task comes after what it needs\"\"\"\n    eq(build_order({\"app\": [\"lib\"], \"lib\": []}), [\"lib\", \"app\"])\n\ndef test_shared():\n    \"\"\"Two tasks can need the same one\"\"\"\n    eq(build_order({\"app\": [\"api\", \"web\"], \"api\": [\"utils\"], \"web\": [\"utils\"]}), [\"utils\", \"api\", \"web\", \"app\"])\n",
+  "hidden": "from builder import rebuild\nfrom graph import DependencyLoop, build_order\n\ndef test_loop():\n    \"\"\"A real loop is reported\"\"\"\n    eq(raises(DependencyLoop, build_order, {\"a\": [\"b\"], \"b\": [\"a\"]}).path, [\"a\", \"b\", \"a\"])\n\ndef test_loop_path():\n    \"\"\"The report leaves out tasks that only lead to the loop\"\"\"\n    eq(raises(DependencyLoop, build_order, {\"a\": [\"b\"], \"b\": [\"c\"], \"c\": [\"b\"]}).path, [\"b\", \"c\", \"b\"])\n\ndef test_loop_only():\n    \"\"\"The report leaves out finished tasks along the way\"\"\"\n    eq(raises(DependencyLoop, build_order, {\"a\": [\"b\", \"c\"], \"b\": [], \"c\": [\"a\"]}).path, [\"a\", \"c\", \"a\"])\n\ndef test_self():\n    \"\"\"A task that needs itself is a loop\"\"\"\n    eq(raises(DependencyLoop, build_order, {\"a\": [\"a\"]}).path, [\"a\", \"a\"])\n\ndef test_once():\n    \"\"\"Every task is built once\"\"\"\n    needs = {\"a\": [\"b\", \"c\", \"d\"], \"b\": [\"d\"], \"c\": [\"d\"], \"d\": []}\n    eq(build_order(needs), [\"d\", \"b\", \"c\", \"a\"])\n\ndef test_rebuild():\n    \"\"\"A change reaches everything built on top of it\"\"\"\n    needs = {\"app\": [\"api\"], \"api\": [\"utils\"], \"docs\": [], \"utils\": []}\n    eq(rebuild(needs, [\"utils\"]), [\"utils\", \"api\", \"app\"])\n    eq(rebuild(needs, [\"docs\"]), [\"docs\"])\n"
+ }
+}

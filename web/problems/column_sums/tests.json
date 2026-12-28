@@ -1,0 +1,1 @@
+[{"input": {"grid": [[1, 2], [3, 4]]}, "expected": [4, 6]}, {"input": {"grid": [[5, 6, 7]]}, "expected": [5, 6, 7]}, {"input": {"grid": [[1], [2], [3]]}, "expected": [6], "hidden": true}, {"input": {"grid": [[1, 0, 1], [0, 1, 0]]}, "expected": [1, 1, 1], "hidden": true}, {"input": {"grid": [[9]]}, "expected": [9], "hidden": true}]

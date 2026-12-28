@@ -1,0 +1,1 @@
+[{"input": {"minutes": 2, "seconds": 5}, "expected": 125}, {"input": {"minutes": 0, "seconds": 40}, "expected": 40}, {"input": {"minutes": 1, "seconds": 0}, "expected": 60, "hidden": true}, {"input": {"minutes": 59, "seconds": 59}, "expected": 3599, "hidden": true}, {"input": {"minutes": 0, "seconds": 0}, "expected": 0, "hidden": true}]
