@@ -1,12 +1,13 @@
-// The pages around the workspace: home, the question library and the real-world exercises.
+// The pages around the workspace: home, progress, the question library and the real-world exercises.
 import { CATEGORIES, GROUPS, linkTo, REAL_TOPICS, STAGES } from "./catalog.js";
 import { describePattern } from "./coach.js";
 import { ERRORS_GUIDE, mistakeLink, MISTAKE_SECTIONS, readLink, showGuide, topicsOf } from "./guides.js";
 import { escapeHtml, formatClock, getSetting, setSetting } from "./html.js";
 import { renderMarkdown } from "./markdown.js";
+import { buildPath, markOf } from "./path.js";
 import {
   ALL_LEVELS, basicsProgress, CHECKPOINT, commonMistakes, isClean, latestAttempts, learningPath, LEVELS, MISTAKES, NEEDED, recommend,
-  skillMap, targetMinutes, whyNotClean, WINDOW,
+  skillMap, whyNotClean, WINDOW,
 } from "./skills.js";
 
 const PAGE_SIZE = 60;
@@ -65,14 +66,12 @@ export function nextAfter(catalog, attempts, item) {
 }
 
 // ---- marks ----
-const markOf = (a) => (!a ? "" : isClean(a) ? "clean" : a.solved ? "helped" : "missed");
 const MARK_TEXT = { "": "Not tried", clean: "Clean solve", helped: "Solved, not clean", missed: "Not solved" };
 const slot = (a) => {
   const mark = markOf(a);
   const text = a ? `${a.title}: ${MARK_TEXT[mark]}` : MARK_TEXT[mark];
   return `<span class="slot ${mark}" role="img" aria-label="${escapeHtml(text)}" title="${escapeHtml(text)}"></span>`;
 };
-const facts = (item) => (item.difficulty === "Basic" ? "Take your time" : `${item.difficulty}, ${escapeHtml(item.topic)}, aim for ${targetMinutes(item)} minutes`);
 
 function skillTable(items, attempts, topics, current, link) {
   const skills = new Map(skillMap(attempts, topics).map((s) => [s.topic, s]));
@@ -81,7 +80,7 @@ function skillTable(items, attempts, topics, current, link) {
     const s = skills.get(topic);
     const basics = isBasicTopic(items, topic) && basicsProgress(items, attempts, topic);
     const cells = basics
-      ? `<td colspan="3"><span class="slots steps${basics.done ? " cleared" : ""}">${basics.steps.map(({ item, attempt }, i) =>
+      ? `<td colspan="3"><span class="slots basics${basics.done ? " cleared" : ""}">${basics.steps.map(({ item, attempt }, i) =>
           `${i === basics.steps.length - CHECKPOINT ? `<span class="gate" title="Checkpoint: solve these ${CHECKPOINT} cleanly to finish the topic"></span>` : ""}<a href="${linkTo(item)}" title="${escapeHtml(item.title)}" aria-label="${escapeHtml(`${item.title}: ${MARK_TEXT[markOf(attempt)]}`)}"><span class="slot ${markOf(attempt)}"></span></a>`).join("")}</span></td>`
       : s.levels.map((l) => {
           const slots = Array.from({ length: WINDOW }, (_, i) => slot(l.marks[i])).join("");
@@ -112,62 +111,95 @@ const stuckOn = (attempts, topic) => {
 };
 
 // ---- home ----
+const ICONS = {
+  start: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
+  clean: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  missed: '<path d="M18.5 12a6.5 6.5 0 1 1-2-4.7M17 3.5v4h-4"/>',
+  checkpoint: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z" fill="currentColor"/>',
+  read: '<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zm0 0v13"/>',
+};
+const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name === "helped" ? "clean" : name]}</svg>`;
+const STEP_TEXT = { "": "", clean: ", solved", helped: ", solved with help", missed: ", not solved yet" };
+
+/** One round button. The path swings left and right, a little further at each step. */
+function stepNode({ item, mark, checkpoint, start }, i, jump) {
+  const face = start ? icon("start") : mark ? icon(mark) : checkpoint ? icon("checkpoint") : i + 1;
+  const title = escapeHtml(item.title);
+  const swing = [0, 1, 1.6, 1, 0, -1, -1.6, -1][i % 8];
+  return `<li style="--swing:${swing}"><a class="node ${start ? "start" : mark}" href="${linkTo(item)}" title="${title}"${start ? "" : ` aria-label="${title}${STEP_TEXT[mark]}"`}>
+    ${start ? `<span class="bubble"><b>${mark ? "Try again" : "Start"}</b>${title}</span>` : ""}<span class="face">${face}</span></a>
+    ${jump ? `<a class="jump${swing > 0 ? " left" : ""}" href="${linkTo(item)}">Too easy? Jump here</a>` : ""}</li>`;
+}
+
+function unitCard(unit, attempts) {
+  const level = unit.level === "Basic" ? "" : ` <span class="level">${unit.level}</span>`;
+  const gate = unit.steps.findIndex((s) => s.checkpoint);
+  // Offer the shortcut only while the start is still before the checkpoint.
+  const jumpAt = unit.current && gate > unit.steps.findIndex((s) => s.start) ? gate : -1;
+  const count = unit.done ? "Done" : `${unit.clean} / ${unit.total}`;
+  return `<li><details class="unit${unit.current ? " current" : ""}${unit.done ? " done" : ""}"${unit.current ? " open" : ""}>
+    <summary><span class="name">${escapeHtml(unit.topic)}${level}</span><span class="count">${count}</span>
+      <span class="meter"><span style="width:${unit.done ? 100 : (100 * unit.clean) / unit.total}%"></span></span></summary>
+    ${unit.current && stuckOn(attempts, unit.topic) ? `<p class="hint">This one's tricky. Read a little first, it helps more than another try.</p>` : ""}
+    <a class="read-unit" href="${readLink(unit.topic)}" aria-label="Read about ${escapeHtml(unit.topic)}">${icon("read")}Quick read</a>
+    <ol class="steps">${unit.steps.map((s, i) => stepNode(s, i, i === jumpAt)).join("")}</ol></details></li>`;
+}
+
 export function showHome(catalog, attempts) {
-  const [first, ...others] = nextUp(catalog, attempts);
+  const [first] = nextUp(catalog, attempts, false, 1);
+  const stages = buildPath(pathItems(catalog), attempts, STAGES, first);
+  const here = stages.findIndex((s) => s.units.some((u) => u.current));
+  // The basics are the same for everyone, so the company only matters after them.
+  const focus = catalog.companies.length && (stages[0].done || getSetting("focus"));
+  const lost = first && here < 0;
+
+  page.innerHTML = `<div class="page home"><h1 class="visually-hidden">Your path</h1>
+    ${focus ? `<div class="toolbar"><label>Preparing for <select id="focus">${focusOptions(catalog.companies, getSetting("focus"))}</select></label></div>` : ""}
+    ${first ? "" : `<p class="finish">You've tried everything here. <a href="#/practice">Pick any question to do again</a></p>`}
+    ${lost ? `<ol class="steps">${stepNode({ item: first.item, mark: "", start: true }, 0)}</ol>` : ""}
+    <ol class="path">${stages.map((s, i) => `<li><details class="stage"${i === Math.max(0, here) ? " open" : ""}>
+      <summary><h2>${s.name}</h2><span class="count">${s.done ? "Done" : `${s.units.filter((u) => u.done).length} / ${s.units.length}`}</span></summary>
+      <ol class="units">${s.units.map((u) => unitCard(u, attempts)).join("")}</ol></details></li>`).join("")}</ol></div>`;
+
+  if ($("focus")) {
+    $("focus").onchange = () => {
+      setSetting("focus", $("focus").value);
+      showHome(catalog, attempts);
+      $("focus")?.focus();
+    };
+  }
+  // Further along the path, the start would be below the edge of the screen.
+  const start = page.querySelector(".node.start");
+  if (start && start.getBoundingClientRect().bottom > innerHeight - 40) start.scrollIntoView({ block: "center" });
+}
+
+// ---- progress ----
+export function showProgress(catalog, attempts) {
   const here = learningPath(pathItems(catalog), attempts, STAGES).find((p) => !p.cleared && p.items.length)?.topic;
   const stages = stageProgress(catalog.questions, attempts);
   const now = Math.max(0, stages.findIndex((s) => s.topics.includes(here)));
-  // Debugging someone else's code comes after writing your own.
-  const ready = stages[0].done || attempts.some((a) => a.kind !== "question");
-  const real = nextUp(catalog, attempts, true, 2);
-  const steps = first?.item.difficulty === "Basic" ? basicsProgress(catalog.questions, attempts, first.item.topic).steps.map((s) => s.item) : [];
-  const gate = steps.length && !steps.slice(-CHECKPOINT).some((i) => i.slug === first.item.slug) && steps.at(-CHECKPOINT);
-  const list = (picks) =>
-    `<ul class="others">${picks.map((p) => `<li><a href="${linkTo(p.item)}">${escapeHtml(p.item.title)}</a><small>${p.item.difficulty}. ${escapeHtml(p.reason)}</small></li>`).join("")}</ul>`;
   const mistakes = commonMistakes(attempts).slice(0, 5);
   const most = mistakes[0]?.[1] ?? 1;
   const recent = latestAttempts(attempts).slice(-8).reverse();
+  const table = (topics, items, current, view) => skillTable(items, attempts, topics, current, (t) => `#/${view}?topic=${encodeURIComponent(t)}`);
 
-  page.innerHTML = `<div class="page">
-    <div class="toolbar"><label>Preparing for <select id="focus">${focusOptions(catalog.companies, getSetting("focus"))}</select></label></div>
-    ${catalog.hasBank ? "" : `<p class="notice">You have the ${catalog.questions.length} built-in questions. Run <code>python3 tools/import_bank.py</code> and start Learno with <code>./start.sh</code> to add thousands more with company labels.</p>`}
-    <section class="next">
-      <div class="next-main">
-        ${first ? `<p class="why">Stage ${now + 1} of ${STAGES.length}: ${STAGES[now].name}</p><p class="why">${escapeHtml(first.reason)}</p>
-          <h1>${escapeHtml(first.item.title)}</h1>
-          <p class="facts">${facts(first.item)}</p>
-          ${stuckOn(attempts, first.item.topic) ? `<p class="notice">${escapeHtml(first.item.topic)} has been hard lately. Ten minutes of reading usually helps more than another try.</p>` : ""}
-          <a class="button" href="${linkTo(first.item)}">Start</a>
-          <a class="skip" href="${readLink(first.item.topic)}">Read about ${escapeHtml(first.item.topic)}</a>
-          ${gate ? `<a class="skip" href="${linkTo(gate)}">Too easy? Try the checkpoint</a>` : ""}`
-        : `<h1>You've tried everything here</h1><p class="facts">Choose another company above, or pick any question to do again.</p><a class="button" href="#/practice">See all questions</a>`}
-        ${ready ? `<div class="next-real"><h2>Or something from the real world</h2>${list(real)}</div>` : ""}
-      </div>
-      <div class="next-others"><h2>Coming up</h2>${list(others)}</div>
-    </section>
-
-    <h2>Your path</h2>
-    <p class="lead">Work from top to bottom. A clean solve is on time, without the coach, with at most two failed submits. In the basics, solving the last ${CHECKPOINT} steps cleanly finishes a topic. After that, ${NEEDED} clean solves out of your last ${WINDOW} clear a level, and clearing Medium finishes a topic.</p>
-    <ol class="path">${stages.map((s, i) => `<li><details${i === now ? " open" : ""}>
-      <summary><span class="stage">${i + 1}. ${s.name}</span> <span class="count">${s.done ? "Done" : `${s.n} of ${s.topics.length} topics done`}</span><small>${s.about}</small></summary>
-      ${skillTable(catalog.questions, attempts, s.topics, here, (t) => `#/practice?topic=${encodeURIComponent(t)}`)}</details></li>`).join("")}
-      <li><details${ready && stages[0].done ? " open" : ""}><summary><span class="stage">Real world</span> <span class="count">Any time after stage 1</span><small>Debug, extend, build and design small programs.</small></summary>
-      ${skillTable([], attempts, realTopics(catalog), null, (t) => `#/real?topic=${encodeURIComponent(t)}`)}</details></li></ol>
-    <p class="legend">${Object.entries(MARK_TEXT).reverse().map(([m, text]) => `<span><span class="slot ${m}"></span>${text}</span>`).join("")}</p>
-
+  page.innerHTML = `<div class="page"><h1>Progress</h1>
     <h2>What trips you up</h2>
     ${mistakes.length ? `<ul class="mistakes">${mistakes.map(([kind, n]) => `<li><a href="${mistakeLink(kind)}">${MISTAKES[kind] ?? escapeHtml(kind)}</a><span class="bar" style="width:${(100 * n) / most}%"></span><span class="count">${n}</span></li>`).join("")}</ul>
       <button id="explain">Explain my pattern</button> <span id="explain-status" role="status"></span><div id="pattern" class="markdown"></div>`
-    : `<p class="lead">Mistakes from your runs and submits are counted here.</p>`}
+    : `<p class="lead">Nothing yet. Solve a few questions and your common mistakes show up here.</p>`}
 
     ${recent.length ? `<h2>Recent work</h2>${rows(recent.map((a) => ({ item: { ...a, companies: [] }, attempt: a })), true)}` : ""}
-  </div>`;
 
-  $("focus").onchange = () => {
-    setSetting("focus", $("focus").value);
-    showHome(catalog, attempts);
-    $("focus").focus();
-  };
+    <h2>All topics</h2>
+    <p class="legend">${Object.entries(MARK_TEXT).reverse().map(([m, text]) => `<span><span class="slot ${m}"></span>${text}</span>`).join("")}</p>
+    <ol class="topics">${stages.map((s, i) => `<li><details${i === now ? " open" : ""}>
+      <summary><span class="stage-name">${s.name}</span> <span class="count">${s.done ? "Done" : `${s.n} / ${s.topics.length}`}</span></summary>
+      ${table(s.topics, catalog.questions, here, "practice")}</details></li>`).join("")}
+      <li><details><summary><span class="stage-name">Real world</span></summary>${table(realTopics(catalog), [], null, "real")}</details></li></ol>
+    <details class="rules"><summary>How do I finish a topic?</summary>
+      <p>A clean solve is on time, without the coach, with at most two failed submits. In the basics, solve the last ${CHECKPOINT} steps cleanly. After that, ${NEEDED} clean solves out of your last ${WINDOW} clear a level, and clearing Medium finishes the topic.</p></details>
+  </div>`;
   if ($("explain")) $("explain").onclick = () => explain(catalog, attempts);
 }
 
@@ -220,7 +252,7 @@ function rows(entries, recent = false, heading = "Reported at", groupOf = null) 
 const filters = { practice: { search: "", topic: "", level: "", focus: null, status: "", sort: "" }, real: { search: "", topic: "", level: "", status: "", sort: "" } };
 const STATUSES = { todo: "Not tried", redo: "Needs another go", clean: "Clean" };
 
-function library({ kind, title, lead, items, groups, catalog, attempts, topic }) {
+function library({ kind, title, lead, items, groups, catalog, attempts, topic, suggested }) {
   const chosen = filters[kind];
   if (topic !== null) Object.assign(chosen, { topic, search: "", level: "", status: "" });
   if (chosen.focus === null) chosen.focus = getSetting("focus");
@@ -234,16 +266,18 @@ function library({ kind, title, lead, items, groups, catalog, attempts, topic })
   const groupOf = (i) => (i.extra ? `Extra practice: ${i.topic}` : i.difficulty === "Basic" ? `Basics: ${i.topic}` : `${i.difficulty}: ${i.topic}`);
 
   page.innerHTML = `<div class="page"><h1>${title}</h1><p class="lead">${lead}</p>
+    ${suggested ? `<p><a class="button" href="${linkTo(suggested)}">Start: ${escapeHtml(suggested.title)}</a></p>` : ""}
     <div class="toolbar">
-      <input id="f-search" type="search" placeholder="Search titles and topics" aria-label="Search" value="${escapeHtml(chosen.search)}">
+      <input id="f-search" type="search" placeholder="Search" aria-label="Search titles and topics" value="${escapeHtml(chosen.search)}">
       <select id="f-topic" aria-label="Topic">${option("", "All topics", chosen.topic)}${groups.map((g) => (g.name ? `<optgroup label="${escapeHtml(g.name)}">` : "") + g.topics.map((t) => option(t, t, chosen.topic)).join("") + (g.name ? "</optgroup>" : "")).join("")}</select>
       <select id="f-level" aria-label="Level">${option("", "All levels", chosen.level)}${levels.map((l) => option(l, l, chosen.level)).join("")}</select>
-      ${kind === "practice" && catalog.companies.length ? `<select id="f-focus" aria-label="Company">${focusOptions(catalog.companies, chosen.focus)}</select>` : ""}
+      ${kind === "practice" && catalog.companies.length ? `<select id="f-focus" aria-label="Company" title="From public lists of what candidates say they were asked">${focusOptions(catalog.companies, chosen.focus)}</select>` : ""}
+    </div>
+    <details class="more-options"${chosen.status || chosen.sort || getSetting("interview") ? " open" : ""}><summary>More options</summary><div class="toolbar">
       <select id="f-status" aria-label="Progress">${option("", "Any progress", chosen.status)}${Object.entries(STATUSES).map(([v, l]) => option(v, l, chosen.status)).join("")}</select>
       ${kind === "practice" && catalog.companies.length ? `<select id="f-sort" aria-label="Order">${option("", "Easiest first", chosen.sort)}${option("asked", "Most asked first", chosen.sort)}</select>` : ""}
-    </div>
-    <div class="toolbar"><label title="A countdown, no coach, and failed hidden tests don't show their input"><input id="interview" type="checkbox"${getSetting("interview") ? " checked" : ""}> Interview conditions</label>
-      <span class="spacer"></span><button id="f-random">Surprise me</button></div>
+      <label title="A countdown, no coach, and failed hidden tests don't show their input"><input id="interview" type="checkbox"${getSetting("interview") ? " checked" : ""}> Interview conditions</label>
+      <button id="f-random">Surprise me</button></div></details>
     <div id="found"></div></div>`;
 
   let matches = [];
@@ -280,16 +314,16 @@ function library({ kind, title, lead, items, groups, catalog, attempts, topic })
 export function showPractice(catalog, attempts, topic) {
   library({
     kind: "practice", title: "Practice", items: catalog.questions, groups: STAGES.map((s, i) => ({ name: `${i + 1}. ${s.name}`, topics: s.topics })), catalog, attempts, topic,
-    lead: catalog.companies.length
-      ? "Easiest first, from Python basics to hard interview questions. Company names come from public lists of what candidates say they were asked, so treat them as a guide."
-      : "Easiest first, from Python basics to hard interview questions.",
+    lead: catalog.hasBank ? "Every question, easiest first."
+      : `The ${catalog.questions.length} built-in questions, easiest first. On your own computer, <code>python3 tools/import_bank.py</code> adds thousands more.`,
   });
 }
 
 export function showReal(catalog, attempts, topic) {
   library({
     kind: "real", title: "Real world", items: [...catalog.exercises, ...catalog.bugs], groups: [{ topics: realTopics(catalog) }], catalog, attempts, topic,
-    lead: "Small programs to debug, extend, build and design, like the practical rounds that startups and big companies use.",
+    lead: "Small programs to debug, extend, build and design.",
+    suggested: nextUp(catalog, attempts, true, 1)[0]?.item,
   });
 }
 
@@ -299,7 +333,7 @@ export function showRead(catalog, name, about) {
   if (!name) {
     const list = (topics) => `<ul class="readings">${topics.map((t) => `<li><a href="${readLink(t)}">${escapeHtml(t)}</a></li>`).join("")}</ul>`;
     page.innerHTML = `<div class="page"><h1>Read</h1>
-      <p class="lead">A short explanation for every topic, with examples to copy and run. Each takes about five minutes. The best time is before you start a topic, and again when you're stuck.</p>
+      <p class="lead">Five minutes on each topic, with examples to run.</p>
       <h2>When something goes wrong</h2>${list(topicsOf(ERRORS_GUIDE))}
       ${STAGES.map((s, i) => `<h2>${i + 1}. ${s.name}</h2>${list(s.topics)}`).join("")}
       <h2>Real world</h2>${list(REAL_TOPICS)}</div>`;
