@@ -26,7 +26,7 @@ This adds about 2,700 interview questions and 200 beginner problems with tests, 
 
 ## Use it
 
-**Home** shows what to do next and why, and your skills. **Practice** has short coding questions. **Real world** has small programs to debug, extend, build and design. **Read** explains every topic.
+**Home** is a path of steps with one Start button. **Practice** has short coding questions. **Real world** has small programs to debug, extend, build and design. **Read** explains every topic. **Progress** shows your skills and common mistakes.
 
 - **Run** (Ctrl+Enter) runs the visible tests. **Submit** (Ctrl+Shift+Enter) runs all of them.
 - **Move on** saves a question as not solved, so it comes back later.
@@ -43,7 +43,7 @@ Everything is in one order, from easiest to hardest, in five stages: Python basi
 
 ### Readings
 
-There is a short reading for every topic, with examples, common mistakes and links to good free pages. You find them under **Read**, beside every question in the **Reading** tab, and next to each topic on Home and Practice.
+There is a short reading for every topic, with examples, common mistakes and links to good free pages. You find them under **Read**, beside every question in the **Reading** tab, and with each topic on Home and Practice.
 
 - When code fails, **What does this mean?** opens the explanation for that kind of mistake.
 - On interview questions the reading stays closed until you ask for it, because the technique is a hint. Reading never counts against a clean solve.

@@ -2,7 +2,7 @@
 import { linkTo, loadCatalog } from "./catalog.js";
 import { loadGuideIndex } from "./guides.js";
 import { escapeHtml } from "./html.js";
-import { nextAfter, showHome, showPractice, showRead, showReal } from "./pages.js";
+import { nextAfter, showHome, showPractice, showProgress, showRead, showReal } from "./pages.js";
 import { listAttempts, saveAttempt } from "./store.js";
 import { closeWork, initWorkbench, openWork } from "./workbench.js";
 
@@ -29,14 +29,14 @@ async function route() {
   const topic = params.get("topic");
 
   // Addresses from before there were pages: #two_sum
-  if (view && !["practice", "real", "read"].includes(view)) {
+  if (view && !["practice", "real", "read", "progress"].includes(view)) {
     location.replace(items.has(view) ? linkTo(items.get(view)) : "#/");
     return;
   }
   await closeWork();
   if (visit !== visits) return;
 
-  const item = view !== "read" && slug && items.get(slug);
+  const item = !["read", "progress"].includes(view) && slug && items.get(slug);
   const working = Boolean(item);
   $("page").hidden = working;
   $("workspace").hidden = $("work-controls").hidden = !working;
@@ -46,6 +46,7 @@ async function route() {
     else a.removeAttribute("aria-current");
   }
   document.title = item ? `${item.title} | Learno` : "Learno";
+  scrollTo(0, 0); // on narrow screens the window scrolls, not the page
   if (item) return openWork(item);
 
   $("page").scrollTop = 0;
@@ -54,6 +55,7 @@ async function route() {
   } else if (slug) fail("That question isn't here", "It may be in the question bank, which only works when Learno runs on your computer.");
   else if (view === "practice") showPractice(catalog, attempts, topic);
   else if (view === "real") showReal(catalog, attempts, topic);
+  else if (view === "progress") showProgress(catalog, attempts);
   else showHome(catalog, attempts);
 }
 
